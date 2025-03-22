@@ -1,63 +1,254 @@
 {
-  "Core Category": {
-    "1. Economic Profit-Driven": {
-      "1.1 Maximizing Investment Returns": {
-        "1.1.1 Trading Profits": "Earning profits by buying low and selling high on centralized (CEX) or decentralized exchanges (DEX) through price fluctuations in tokens, NFTs, and other assets.",
-        "1.1.2 Liquidity Mining/Yield Farming": "Providing liquidity to DeFi protocols (such as lending platforms and DEXs) by creating or joining liquidity pools, earning trading fees, platform token rewards, or interest.",
-        "1.1.3 Staking Rewards": "Earning network rewards, project token incentives, voting rights, or platform benefits by staking tokens or NFTs.",
-        "1.1.4 Airdrop/Presale/IFO Participation": "Obtaining low-cost or free tokens by participating in early-stage project events such as airdrops, presales, or Initial Farm Offerings (IFO).",
-        "1.1.5 Arbitrage": "Exploiting price differences across platforms or markets through cross-platform or cross-protocol trading.",
-        "1.1.6 Leverage Trading": "Using borrowed funds to amplify trade size in an attempt to maximize returns from market movements (while also increasing risk).",
-        "1.1.7 Long-Term Holding": "Holding tokens or NFTs for an extended period based on long-term value expectations, anticipating price appreciation.",
-        "1.1.8 Yield Aggregation": "Using automated tools or strategies to transfer assets across different DeFi protocols to maximize yield.",
-        "1.1.9 Transaction Fee Optimization": "Reducing costs by executing transactions during periods of lower gas fees or using networks with lower transaction costs, such as Layer 2 solutions.",
-        "1.1.10 Slippage Control": "Setting slippage tolerance in DEX trading to control transaction costs.",
-        "1.1.11 Batch Trading": "Consolidating multiple trades into a single transaction or using batch operation tools to reduce transaction count and total gas fees."
-      }
+  "core_categories": [
+    {
+      "name": "Investment or Speculative Profit",
+      "subcategories": [
+        {
+          "name": "Trading Strategies",
+          "behaviors": [
+            {
+              "id": "1.1.1",
+              "name": "Spot Trading Profit",
+              "definition": "Generating returns by buying or selling tokens through decentralized exchanges (DEXs such as Uniswap, SushiSwap, PancakeSwap, etc.), capitalizing on token price differentials. This trading method directly utilizes actually held assets without requiring leverage or margin."
+            },
+            {
+              "id": "1.1.2",
+              "name": "Leveraged Trading Profit",
+              "definition": "A strategy that amplifies trading position size using borrowed funds, expanding potential returns by increasing investment capital while correspondingly increasing risk exposure. Leverage multiples (such as 2x, 5x, 10x, etc.) represent the ratio of total investment to one's own funds; higher multiples lead to proportionally greater potential returns and risks. (Example: Using 5x leverage to trade ETH on platforms like dYdX or GMX, where a 1% price movement generates a 5% profit or loss)"
+            },
+            {
+              "id": "1.1.3",
+              "name": "Long-term Holding",
+              "definition": "An investment strategy based on confidence in a specific crypto asset's long-term value growth, involving purchasing and holding for extended periods (typically months or years), also known as the \"HODL\" strategy (derived from a misspelling of \"hold\" in a Bitcoin forum post, later reinterpreted as \"Hold On for Dear Life\"). This strategy ignores short-term market fluctuations, focusing instead on a project's long-term value appreciation."
+            },
+            {
+              "id": "1.1.4",
+              "name": "Arbitrage",
+              "definition": "A strategy that exploits price discrepancies between different trading platforms, trading pairs, or markets by simultaneously executing buy and sell operations to secure risk-free or low-risk returns. Common forms include Cross-protocol Arbitrage (such as exploiting price differences between Uniswap and SushiSwap), Oracle Arbitrage (utilizing delays between oracle price feeds and actual market prices), and Triangular Arbitrage (forming closed trading loops through three or more trading pairs to generate profit)."
+            }
+          ]
+        },
+        {
+          "name": "Liquidity Mining and Yield Farming",
+          "behaviors": [
+            {
+              "id": "1.2.1",
+              "name": "Providing/Creating Liquidity Pools",
+              "definition": "Contributing paired assets (such as ETH/USDT) to decentralized exchange (DEX) liquidity pools to support trade execution and earn a share of transaction fees and/or platform token rewards. Providers typically receive LP tokens (Liquidity Provider Tokens) as proof of their liquidity contribution, representing their share in the pool, which can be used to withdraw liquidity or further utilized in other DeFi protocols. (Example: Providing ETH/USDT liquidity on Uniswap to receive UNI-V2 LP tokens)"
+            },
+            {
+              "id": "1.2.2",
+              "name": "Participating in Lending Markets",
+              "definition": "The practice of depositing crypto assets on DeFi lending platforms (such as Aave, Compound, MakerDAO) for others to borrow, or borrowing assets from these platforms. Depositors (also known as \"lenders\" or \"suppliers\") profit from interest paid by borrowers, with rates typically adjusting dynamically based on market supply and demand. Borrowers must provide over-collateralization (typically 130%-175% of the loan value) to secure the loan."
+            },
+            {
+              "id": "1.2.3",
+              "name": "Yield Aggregation",
+              "definition": "A strategy that uses smart algorithms to automatically allocate funds across multiple DeFi protocols' highest-yielding liquidity pools or lending markets to maximize user yield rates. Yield aggregators (such as Yearn Finance, Beefy Finance, Harvest Finance) automatically execute fund rebalancing and compounding strategies, reducing operational complexity and gas fee expenditure for users."
+            }
+          ]
+        },
+        {
+          "name": "Staking",
+          "behaviors": [
+            {
+              "id": "1.3.1",
+              "name": "ETH Liquid Staking",
+              "definition": "Staking ETH in liquid staking protocols (such as Lido, Rocket Pool), where users receive tradable derivative tokens (like stETH, rETH) that represent their staking interests and can be used within the DeFi ecosystem for trading, lending, etc. Unlike traditional Proof of Stake (PoS) staking, liquid staking allows users to continue utilizing their assets for other financial operations without waiting for the unstake unlock period. (Example: Staking ETH on Lido to receive stETH, staking ETH on Rocket Pool to receive rETH)"
+            },
+            {
+              "id": "1.3.2",
+              "name": "DeFi Governance Token Staking",
+              "definition": "Depositing governance tokens of DeFi protocols (such as CRV, AAVE, COMP) into the protocol to exchange for governance rights or economic benefits. Staked governance tokens are typically used for governance voting (decision-making on the protocol's future direction), protocol revenue distribution (receiving a share of transaction fees), increasing mining rewards (boosting liquidity mining yield rates), etc. Unlike ETH liquid staking, the primary purpose of this type of staking is to influence protocol governance or earn rewards, rather than participating in the PoS consensus mechanism. (Example: Curve's veCRV mechanism, locking CRV to obtain voting rights and higher CRV mining rewards; staking AAVE to gain voting rights and security incentives)"
+            },
+            {
+              "id": "1.3.3",
+              "name": "Compound Liquid Staking",
+              "definition": "Building upon basic liquid staking by further utilizing liquid staking derivative assets (such as stETH, rETH) in other DeFi protocols for secondary staking, lending, or yield aggregation. It enables users to increase asset utilization through multi-layered DeFi compositions (also known as \"Money Legos\" or \"DeFi Stacking\"), achieving higher yields while also increasing smart contract risk and liquidation risk. (Example: Staking ETH on Lido to receive stETH, then using stETH as collateral on Aave to borrow USDC, and reinvesting the borrowed USDC into yield aggregation strategies like Curve or Convex)"
+            }
+          ]
+        },
+        {
+          "name": "Early Project Participation",
+          "behaviors": [
+            {
+              "id": "1.4.1",
+              "name": "Participating in Airdrops",
+              "definition": "Receiving tokens distributed freely by project teams, typically to reward early users, expand the token holder base, or promote ecosystem participation. Qualifying for airdrops usually requires meeting specific criteria, such as holding particular tokens or interacting with the protocol. Airdrops are commonly used marketing and community-building strategies by projects and represent an important token distribution mechanism. (Example: Uniswap airdropping UNI tokens to historical users, dYdX airdropping DYDX tokens to early platform users)"
+            },
+            {
+              "id": "1.4.2",
+              "name": "Participating in Presales/Initial Offerings",
+              "definition": "Participating in various forms of early fundraising rounds before tokens are publicly traded, such as Initial Coin Offerings (ICO), Initial DEX Offerings (IDO), Initial Exchange Offerings (IEO), Initial Game Offerings (IGO), or Initial NFT Offerings (INO), typically acquiring tokens at preferential prices. These early investment opportunities usually come with higher risks and potential returns."
+            }
+          ]
+        }
+      ]
     },
-    "2. Risk Control & Management": {
-      "2.1 Asset Security": {
-        "2.1.1 Using Secure Wallets": "Using multi-signature wallets to store and manage assets, reducing the risk of private key leaks.",
-        "2.1.2 Permission Management": "Regularly reviewing and revoking permissions granted to untrusted or unused smart contracts to prevent unauthorized access.",
-        "2.1.3 Purchasing Insurance": "Buying decentralized insurance to cover risks such as smart contract vulnerabilities or project failures."
-      },
-      "2.2 Investment Risk Management": {
-        "2.2.1 Diversification": "Allocating funds across multiple assets or projects to mitigate risks associated with any single asset or project failure.",
-        "2.2.2 Stop-Loss Strategies": "Setting stop-loss orders to automatically sell assets when prices drop to a predetermined level, limiting losses.",
-        "2.2.3 Hedging Strategies": "Using derivatives (such as options or futures) or lending protocols to hedge against market risks."
-      }
+    {
+      "name": "Personal Risk Control and Management",
+      "subcategories": [
+        {
+          "name": "Asset Security Measures",
+          "behaviors": [
+            {
+              "id": "2.1.1",
+              "name": "Using Secure Wallets",
+              "definition": "Deploying and utilizing smart contract wallets (such as Gnosis Safe, Multisig.xyz) that require multiple private key holders (e.g., a 3/5 signature threshold) to jointly authorize fund transfers or contract interactions. On-chain manifestation appears as transactions executed through multisignature contracts (Multisig Contract) with distinctive transaction patterns: first, multiple authorized addresses submit signature confirmations to the multisig contract (Confirmation Transaction), and once the preset threshold is reached, the actual operation is executed (Execution Transaction). This mechanism effectively prevents single points of failure and single private key theft risks, particularly suitable for team funds, DAO treasuries, and large asset management. (Example: Managing DAO funds through Gnosis Safe with a 4/7 signature threshold, requiring approval from at least 4 core members to execute fund allocation)"
+            },
+            {
+              "id": "2.1.2",
+              "name": "Permission Management",
+              "definition": "The practice of controlling and limiting smart contracts' access permissions to users' crypto assets, typically including regular checks and revocation of unnecessary authorizations (using tools like Revoke.cash, Etherscan, etc.) to prevent unauthorized access to user assets by malicious contracts. When interacting with DeFi protocols, users typically need to grant token usage rights (Token Approval) to the protocol, and managing these permissions is crucial for asset security."
+            },
+            {
+              "id": "2.1.3",
+              "name": "Purchasing Insurance",
+              "definition": "Insuring crypto assets such as Liquidity Pools or Vaults with specialized DeFi insurance products (like Nexus Mutual, InsurAce, Unslashed Finance) to provide financial protection in cases of hacking attacks, smart contract vulnerabilities, or protocol failures. Insurance premiums are typically priced based on the risk level of the insured assets."
+            }
+          ]
+        },
+        {
+          "name": "Investment Risk Management",
+          "behaviors": [
+            {
+              "id": "2.2.1",
+              "name": "Stop-Loss Strategy",
+              "definition": "A risk management technique that pre-sets trigger points (Stop Loss) for asset price declines, automatically selling once the price reaches that point to limit losses. Stop-loss orders can be set at fixed prices or as percentages based on purchase prices (such as selling if the price drops 10% from purchase). In DeFi, these strategies can be implemented through automated tools and protocols: (1) Order book DEXs (such as dYdX, IDEX) support native limit orders and stop-loss functionality; (2) Automation tools (such as Gelato Network, Keep3r Network) can monitor prices and trigger preset transactions; (3) Smart order routing protocols (such as 1inch Limit Order Protocol, 0x Protocol) allow users to create off-chain orders that execute when conditions are met; (4) DeFi dashboards (such as Instadapp, DeFi Saver) provide one-stop risk management solutions, including automatic stop-loss and liquidation protection. (Example: Using DeFi Saver to set health ratio protection for MakerDAO CDPs, automatically reducing debt or increasing collateral when the collateralization ratio approaches the liquidation threshold)"
+            },
+            {
+              "id": "2.2.2",
+              "name": "Hedging Strategy",
+              "definition": "A technique to protect investment portfolios from market volatility by establishing offsetting positions. On the Ethereum network, hedging strategies are implemented through interactions with specific smart contracts: (1) Opening perpetual contract positions opposite to spot direction on the dYdX protocol, manifesting as deposit and opening position transactions with the dYdX contract; (2) Purchasing ETH put option contracts through options protocols like Opyn or Hegic, with on-chain records of option purchases and option premiums paid; (3) Minting inverse synthetic assets (such as short sETH) in the Synthetix protocol, requiring first staking SNX or ETH, then minting the inverse asset; (4) Utilizing AAVE or Compound to borrow assets and sell them on the market, forming short-term short positions, manifesting on-chain as borrowing transactions and token transfers out; (5) Using arbitrage trades, such as hedging risks between different stablecoins through Curve stablecoin pools, appearing on-chain as exchange transactions with these pools. All these hedging operations leave clear transaction records on the Ethereum blockchain, including contract calls, asset transfers, and position state changes."
+            }
+          ]
+        }
+      ]
     },
-    "3. Project Participation & Governance": {
-      "3.1 Governance Participation": {
-        "3.1.1 Voting": "Using governance tokens to vote on project proposals and influence project direction.",
-        "3.1.2 Proposal Submission": "Submitting proposals to the community to contribute to project development.",
-        "3.1.3 Delegating Voting Power": "Delegating voting rights to trusted representatives or nodes."
-      },
-      "3.2 Project Support": {
-        "3.2.1 Bug Bounty": "Identifying and reporting security vulnerabilities or bugs to the project team."
-      },
-      "3.3 Gaining Special Privileges": {
-        "3.3.1 Whitelist Acquisition": "Participating in project activities to gain whitelist privileges, allowing early access to presales, NFT minting, etc."
-      }
+    {
+      "name": "Project Participation and Ecosystem Governance",
+      "subcategories": [
+        {
+          "name": "Direct Governance",
+          "behaviors": [
+            {
+              "id": "3.1.1",
+              "name": "Voting",
+              "definition": "The act of token holders using their governance tokens to vote on project proposals. On the Ethereum network, voting interactions manifest as specific function calls to governance contracts, such as calling the vote() function on Compound's Governor contract, Aave's Governance contract, or Uniswap's GovernorAlpha contract. On-chain voting records include the voter's address, proposal ID, voting choice (for/against/abstain), and voting weight. Different protocols employ different voting mechanisms: Compound and Uniswap use token quantity-based voting rights; Curve employs time-weighted voting (veCRV); MakerDAO uses Executive Vote and Governance Poll mechanisms. Voting transactions are recorded on the Ethereum blockchain and viewable through block explorers."
+            },
+            {
+              "id": "3.1.2",
+              "name": "Proposal Submission",
+              "definition": "The process of token holders submitting formal suggestions for protocol changes to the community. In Ethereum DeFi protocols, proposal submission typically manifests as interaction with the propose() function of governance contracts, requiring holding a certain amount of governance tokens (e.g., Uniswap requires holding at least 10 million UNI). Proposal creation transactions include proposal content, specific execution code, and proposal deadlines. Taking Compound as an example, after creation, proposals go through review periods, voting periods, and execution delay periods, with each stage having clear on-chain transactions and state changes. The proposal lifecycle is traceable on-chain, including proposal creation transactions, state update transactions, and final execution transactions."
+            }
+          ]
+        },
+        {
+          "name": "Indirect Governance",
+          "behaviors": [
+            {
+              "id": "3.2.1",
+              "name": "Delegating Voting Rights",
+              "definition": "The act of token holders granting their voting rights to third parties. In Ethereum DeFi protocols, delegation manifests as interaction with the delegate() function of governance token contracts, specifying the delegate's address. Delegation transactions record the delegator's address, delegate's address, and delegated voting weight on-chain. Major DeFi protocols like Compound (COMP), Uniswap (UNI), and Aave (AAVE) all support delegation mechanisms, allowing holders to transfer voting rights while retaining token ownership. Some protocols like ENS use delegation to separate governance rights from economic interests, appearing on-chain as delegateBySig() transactions, supporting offline signature delegation. Delegation status can be verified by calling contract query functions (such as delegates()) or viewing delegation events (DelegateChanged)."
+            },
+            {
+              "id": "3.2.2",
+              "name": "Vulnerability Reporting",
+              "definition": "The act of discovering and reporting code vulnerabilities or security risks to project teams, typically rewarded through bug bounty programs (provided by platforms such as Immunefi, HackenProof). White Hat Hackers (security researchers who discover and report vulnerabilities ethically) play an important role in protecting the DeFi ecosystem's security."
+            }
+          ]
+        }
+      ]
     },
-    "4. Malicious or Illegal Profiteering": {
-      "4.1 Fraud & Scams": {
-        "4.1.1 Rug Pull": "Creating and launching fake projects or tokens to lure investors, then withdrawing all liquidity and exiting the market.",
-        "4.1.2 Phishing Attacks": "Setting up phishing websites or applications to steal users' private keys or assets.",
-        "4.1.3 Exploiting Smart Contract Vulnerabilities": "Taking advantage of smart contract weaknesses to steal user or project assets."
-      },
-      "4.2 Market Manipulation": {
-        "4.2.1 Front-Running": "Using bots to monitor the mempool and execute transactions ahead of regular users to gain profits.",
-        "4.2.2 Sandwich Attack": "Placing buy and sell orders around a large trade to create artificial price movements and profit from the spread.",
-        "4.2.3 Pump and Dump": "Driving up token prices through large purchases to attract retail investors, then selling at a high price to exit profitably."
-      },
-      "4.3 Money Laundering": {
-        "4.3.1 Coin Mixing": "Using mixing services (such as Tornado Cash) to obscure the origin and destination of funds.",
-        "4.3.2 Dispersed Transfers": "Moving assets across multiple wallet addresses through small transactions to obfuscate financial trails."
-      },
-      "4.4 Smart Contract Attacks": {
-        "4.4.1 Hacking": "Exploiting vulnerabilities in smart contracts to execute malicious actions, such as stealing funds or disrupting protocols."
-      }
+    {
+      "name": "Malicious or Illegal Profit-seeking",
+      "subcategories": [
+        {
+          "name": "Fraud and Scams",
+          "behaviors": [
+            {
+              "id": "4.1.1",
+              "name": "Exit Scam",
+              "definition": "The act of project founders or developers deliberately abandoning the project and disappearing with investors' funds after raising substantial capital, also known as \"Rug Pull\" or \"Exit Scam.\" This fraud typically accompanies a sudden shutdown of project social media and communication channels, as well as a sharp collapse in token value."
+            },
+            {
+              "id": "4.1.2",
+              "name": "Phishing Attack",
+              "definition": "Fraudulent behavior that induces users to reveal private keys, seed phrases (word sequences used to recover wallets), or authorize access to their wallets by impersonating legitimate websites, applications, or communication channels. Phishing attacks typically leverage urgency (such as \"emergency security updates\") or special offers (such as \"limited-time airdrops\") as bait and represent one of the most common fraudulent methods in the cryptocurrency space."
+            },
+            {
+              "id": "4.1.3",
+              "name": "Smart Contract Vulnerability Exploitation",
+              "definition": "The act of illegally extracting funds by exploiting programming defects or logical errors in smart contracts, with attackers typically targeting contracts that haven't undergone thorough audits or contain security vulnerabilities. Contract vulnerabilities may appear in code implementation (Implementation Bugs), business logic (Logic Flaws), or access control (Access Control Issues) across multiple layers."
+            }
+          ]
+        },
+        {
+          "name": "Market Manipulation",
+          "behaviors": [
+            {
+              "id": "4.2.1",
+              "name": "Frontrunning",
+              "definition": "The practice of using bots to monitor the transaction pool (Mempool) and execute trades before regular users to capture profits. Frontrunners detect profitable pending transactions, then submit identical transactions with higher Gas fees (transaction fees) to ensure their transactions are processed first, thereby seizing price advantages."
+            },
+            {
+              "id": "4.2.2",
+              "name": "Sandwich Attack",
+              "definition": "A market manipulation technique that involves buying and selling operations before and after large transactions, artificially creating price volatility for profit. Attackers buy assets ahead of the target transaction to drive up prices, sell after the target transaction executes, and profit from the artificially created price difference, harming ordinary traders."
+            },
+            {
+              "id": "4.2.3",
+              "name": "Pump and Dump",
+              "definition": "A market manipulation behavior involving massive buying to push up token prices, attracting retail investors to follow suit, then selling at high prices for profit. These operations typically accompany false promotion on social media (such as fabricated partnerships or exaggerated technological breakthroughs) and trading volume manipulation, aiming to artificially create short-term price increases for profit."
+            }
+          ]
+        },
+        {
+          "name": "Money Laundering",
+          "behaviors": [
+            {
+              "id": "4.3.1",
+              "name": "Coin Mixing",
+              "definition": "The act of using specialized mixing services or protocols (such as Tornado Cash, CoinJoin) to break transaction tracking chains, making fund sources difficult to trace. These services mix and redistribute funds from multiple users, disrupting transaction traceability, similar to \"money laundering\" in traditional finance, but technically implemented based on cryptographic technologies such as Zero-Knowledge Proofs."
+            },
+            {
+              "id": "4.3.2",
+              "name": "Distributed Transfers",
+              "definition": "Money laundering techniques that split large funds into multiple small transfers (Smurfing) and transmit them through multiple wallet addresses (also known as \"hopping addresses\" or \"transit wallets\") and multiple cryptocurrency channels to evade regulatory detection. This \"Layering\" operation increases the complexity of fund tracking, making its source more difficult to determine."
+            }
+          ]
+        },
+        {
+          "name": "Contract Attacks",
+          "behaviors": [
+            {
+              "id": "4.4.1",
+              "name": "Reentrancy Attack",
+              "definition": "An attack method that exploits vulnerabilities in smart contracts that call external contracts before completing all internal state updates, allowing attackers to repeatedly call withdrawal functions to extract funds multiple times (Reentrancy Attack). This type of attack exploits contract execution order vulnerabilities, executing external calls before state variables are updated, causing the same operation to be repeated, with the most famous case being the 2016 attack that led to The DAO project's collapse."
+            },
+            {
+              "id": "4.4.2",
+              "name": "Flash Loan Attack",
+              "definition": "An attack method that uses uncollateralized flash loans (a loan mechanism that must be borrowed and repaid within a single transaction) to borrow large amounts of funds, manipulate markets or exploit vulnerabilities for profit within a single transaction, then repay the loan. This type of attack typically combines other vulnerabilities such as price manipulation, oracle vulnerabilities, or protocol flaws to achieve large-scale attacks without requiring initial capital."
+            },
+            {
+              "id": "4.4.3",
+              "name": "Price Oracle Manipulation",
+              "definition": "An attack method that manipulates oracles (such as Chainlink, Band Protocol) used by smart contracts to obtain external price data, causing contracts to execute transactions based on incorrect prices. As data bridges between blockchains and the external world, oracles' security is crucial to the DeFi ecosystem, and attackers typically exploit thinly liquid markets or single-source oracles to implement attacks."
+            },
+            {
+              "id": "4.4.4",
+              "name": "Logic Vulnerability",
+              "definition": "Attacks that exploit defects and design errors in smart contract business logic to run contracts in ways unintended by developers for illegal gains. Logic Vulnerabilities may appear in access control, state transitions, condition checks, or algorithm implementations across multiple levels, often difficult to detect through automated tools and requiring professional security audits to identify."
+            },
+            {
+              "id": "4.4.5",
+              "name": "Sandwich Attack",
+              "definition": "A market manipulation technique that places orders simultaneously before and after large user transaction orders, profiting from the price impact caused by that transaction. Attackers typically use high gas fees (miner fees or network transaction fees) to ensure their transactions are executed with priority. This attack is a common form of MEV (Miner Extractable Value or Maximal Extractable Value, referring to the value that block producers or network participants can extract from transaction ordering)."
+            }
+          ]
+        }
+      ]
     }
-  }
+  ]
 }
