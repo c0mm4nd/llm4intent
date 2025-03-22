@@ -89,28 +89,29 @@ class QuestionSolverAnalyst:
 
         return tool_messages
 
-    # cut since earliest user message
     def cut_history(self, previous_chat_history: list) -> list:
         """
         Cuts the chat history to include only messages from the earliest user message
         that fits within the token limit.
-
-        Args:
-            previous_chat_history (list): The complete chat history
-
-        Returns:
-            list: A subset of the chat history starting from the earliest user message
-                 that fits within the token limit
         """
-        # 寻找第一个用户消息的索引
         if not previous_chat_history:
             return []
+
+        encoding = tiktoken.get_encoding("o200k_base")
+
+        # More accurate token counting by including message structure
+        def count_tokens(message):
+            # Count tokens for role, content and basic message structure
+            role_tokens = len(encoding.encode(message["role"]))
+            content_tokens = len(encoding.encode(message.get("content", "")))
+            # Add tokens for basic message structure (~4 tokens)
+            return role_tokens + content_tokens + 4
 
         # Step 1: 从后往前累积消息，尽可能多地包含消息
         total_tokens = 0
         accumulated_messages = []
         for message in reversed(previous_chat_history):
-            tokens = len(message["content"].split())  # 简化为按空格分词估算 token 数
+            tokens = count_tokens(message)
             if total_tokens + tokens > self.token_limit:
                 break
             accumulated_messages.append(message)
@@ -133,6 +134,54 @@ class QuestionSolverAnalyst:
             f"No user message found in pruned chat history {accumulated_messages}"
         )
         raise ValueError("No valid user message found in chat history")
+
+    def rollback_history(self, previous_chat_history: list, e: Exception) -> list:
+        """
+        Rollback the chat history to the last tool use and say rate limit
+
+        Args:
+            previous_chat_history (list): The complete chat history
+            e: The exception that triggered the rollback
+
+        Returns:
+            list: A subset of the chat history starting from the last user message
+        """
+
+        # Prevent infinite loop if no matching message is found
+        original_length = len(previous_chat_history)
+        processed = 0
+
+        while previous_chat_history and processed < original_length:
+            processed += 1
+            last_message = previous_chat_history.pop()
+            if (
+                last_message["role"] == "assistant"
+                and "tool_calls" in last_message
+                and last_message["tool_calls"]
+            ):
+                # push back
+                previous_chat_history.append(last_message)
+                previous_chat_history.extend(
+                    [
+                        {
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": str(e),
+                        }
+                        for tool_call in last_message["tool_calls"]
+                    ]
+                )
+                break
+
+        # If we went through the entire history without finding a tool call, return original
+        if processed >= original_length and not previous_chat_history:
+            self.log.warning(
+                "No tool calls found in history during rollback, returning to last user message"
+            )
+            # Return at least the last user message if possible
+            return previous_chat_history
+
+        return previous_chat_history
 
     def analyze(self, previous_chat_history: list, question: str, prompt: str) -> str:
         """
@@ -168,13 +217,18 @@ class QuestionSolverAnalyst:
                 *self.cut_history(chat_history),
             ]
 
-            completion = self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                tools=self.converted_tools,
-                tool_choice="auto",
-                temperature=0,
-            )
+            try:
+                completion = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    tools=self.converted_tools,
+                    tool_choice="auto",
+                    temperature=0,
+                )
+            except Exception as e:
+                # back to last user message
+                chat_history = self.rollback_history(chat_history, e)
+                continue
 
             response = completion.choices[0].message
 

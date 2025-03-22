@@ -56,7 +56,7 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
     all_available_tools = [
         get_transaction,
         get_transaction_receipt,
-        # get_transaction_trace, # too large for some model
+        get_transaction_trace, # maybe too large for some model
         get_address_label,
         get_address_transactions_within_block_number_range,
         get_address_eth_balance_at_block_number,
@@ -192,12 +192,14 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
             main_analyst_reports[perspective] = analyzed_intent
 
     checker = StatelessChecker("grok-2-latest", client, transaction_hash)
-    check_report = checker.check(hierarchical_intents, main_analyst_reports)
+    check_report = checker.check(
+        transaction_hash, hierarchical_intents, main_analyst_reports
+    )
 
     logger.info("check_report {}".format(check_report))
 
     scorer = StatelessScorer("grok-2-latest", client, transaction_hash)
-    final_report = scorer.score(check_report, hierarchical_intents)
+    final_report = scorer.score(transaction_hash, check_report, hierarchical_intents)
 
     logger.warning("Final report: {}".format(final_report))
 
