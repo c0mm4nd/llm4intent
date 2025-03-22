@@ -1,5 +1,6 @@
 import os
 import json
+import time
 from typing import List
 from openai import Client
 from pydantic import BaseModel, Field
@@ -28,10 +29,13 @@ class FinalReport(BaseModel):
         description="The evaluation of the analysis check reports in each domain"
     )
     final_intent: str = Field(
-        description="The most credible and most possible intent category from hierarchy of intents"
+        description="The most possible intent category from hierarchy of intents"
     )
-    intent_path: List[str] = Field(
-        description="The path to the identified intent in the hierarchy of intents"
+    possible_intents: List[str] = Field(
+        description="List of possible intent categories from the hierarchy of intents"
+    )
+    possible_intent_paths: List[str] = Field(
+        description="List of possible intent paths in the hierarchy of intents"
     )
     confidence_score: float = Field(
         description="Overall confidence score between 0.0 and 1.0", ge=0.0, le=1.0
@@ -55,10 +59,17 @@ class StatelessScorer:
     def score(
         self,
         transaction_hash: str,
+        perspective_analyst_reports: dict,
         check_report: CheckReport,
         hierarchical_intents: dict,
     ) -> FinalReport:
         human_message = """
+Here are different perspective analysis reports for analyzing a same transaction:
+{analysis}
+
+And a weighted assessment of intents and credibilities from each perspective is provided:
+{check_report}
+
 Evaluate step by step as below:
 1. Evaluate the logical consistency of the reasoning chain in the analysis result. 
 2. Identify any contradictions or missing logical links. 
@@ -73,36 +84,38 @@ Wrap the output in `json` tags with the structure of the FinalReport.
         system_message = self.system_message.format(
             categories=json.dumps(hierarchical_intents),
         )
+
+        analysis = ""
+        for perspective, report in perspective_analyst_reports.items():
+            analysis += f"Report on {perspective} perspective:\n{report}\n\n"
+
         messages = [
             {"role": "system", "content": system_message},
             {
                 "role": "user",
-                "content": "check each perspective analysis",
-            },
-            {
-                "role": "assistant",
-                "content": "The check report as below:\n\n{check_report}".format(
-                    check_report=check_report,
-                ),
-            },
-            {
-                "role": "user",
                 "content": human_message.format(
-                    final_report_schema=FinalReport.model_json_schema()
+                    final_report_schema=FinalReport.model_json_schema(),
+                    check_report=check_report,
+                    analysis=analysis,
                 ).strip(),
             },
         ]
         self.log.debug(messages)
-        response = (
-            self.client.chat.completions.create(
-                model=self.model, messages=messages, temperature=0
-            )
-            .choices[0]
-            .message.content
-        )
-        self.log.debug(response)
-        response = response.strip("```json\n").strip("\n```")
-        report = FinalReport.model_validate_json(response)
+
+        while True:
+            try:
+                completion = self.client.chat.completions.create(
+                    model=self.model, messages=messages, temperature=0
+                )
+                response = completion.choices[0].message.content
+                self.log.debug(response)
+                response = response.strip("```json\n").strip("\n```")
+                report = FinalReport.model_validate_json(response)
+            except Exception as e:
+                self.log.error("Error in scoring: %s", e)
+                time.sleep(10)
+
+                continue
 
         os.makedirs("reports", exist_ok=True)
         with open(f"reports/{transaction_hash}_score_report.output.md", "w") as f:

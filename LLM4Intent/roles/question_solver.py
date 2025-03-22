@@ -165,7 +165,7 @@ class QuestionSolverAnalyst:
                     [
                         {
                             "role": "tool",
-                            "tool_call_id": tool_call.id,
+                            "tool_call_id": tool_call["id"],
                             "content": str(e),
                         }
                         for tool_call in last_message["tool_calls"]

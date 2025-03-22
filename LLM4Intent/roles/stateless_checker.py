@@ -1,4 +1,5 @@
 import json
+import time
 from typing import List, Dict, Any, Optional, Mapping
 from openai import Client
 from pydantic import BaseModel, Field
@@ -6,21 +7,21 @@ from pydantic import BaseModel, Field
 from LLM4Intent.common.utils import get_logger, get_prompt
 
 
-class AnalysisWeight(BaseModel):
-    perspective: str = Field(description="The analyzing perspective")
-    intent: str = Field(description="The final inferred intent category")
-    intent_reasoning: str = Field(description="The logical reasoning for the intent")
+class PerspectiveWeight(BaseModel):
+    perspective: str = Field(description="The perspective name")
     credibility: float = Field(
         description="Credibility weight between 0.0 and 1.0", ge=0.0, le=1.0
     )
-    credibility_reasoning: str = Field(description="Reasoning for the assigned weight")
+    credibility_reasoning: str = Field(
+        description="Reasoning for the assigned credibility weight"
+    )
     problems: List[str] = Field(
         description="List of contradictions or missing logical mistakes in the analysis"
     )
 
 
 class CheckReport(BaseModel):
-    weighted_analyses: List[AnalysisWeight] = Field(
+    perspective_weights: List[PerspectiveWeight] = Field(
         description="List of analyses with their assigned credibility weights"
     )
 
@@ -49,21 +50,22 @@ class StatelessChecker:
 Here are different perspective analysis reports for analyzing a same transaction:
 {analysis}
 
-Analyze this content, determine credibility weights for each domain, and identify which intent category 
+Analyze this content, determine credibility weights for each perspective, and identify which intent category 
 from the hierarchical intents below best matches the user's intent. Provide justification for your decision.
 
 {hierarchical_intents}
 
 Provide a weighted assessment of intents and credibilities from each perspective in the analysis.
 - Review the provided analysis carefully
-- For each micro-task question point, assign a credibility weight (0.0-1.0) based on:
+- For each perspective analysis, assign a credibility weight based on:
   - Evidence quality
   - Reasoning soundness
   - Consistency with blockchain behaviors
   - Presence of speculation vs. factual reasoning
-  - Calculate a confidence score for each domain question point
+  - Calculate a confidence score for each perspective
+  - and so on...
 
-Return your analysis in the following JSON format:
+Return your report in the following JSON format:
 
 {check_report_schema}
 
@@ -82,20 +84,28 @@ Make sure your response is valid JSON that follows this schema exactly."""
         ]
 
         self.log.debug(messages)
-        completion = self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            temperature=0,
-        )
+        
+        while True:
+            try:
+                completion = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    temperature=0,
+                )
 
-        self.log.debug(completion)
-        response = completion.choices[0].message.content
+                self.log.debug(completion)
+                response = completion.choices[0].message.content
 
-        # Extract the JSON part if it's wrapped in a code block
-        if "```json" in response:
-            response = response.strip("```json\n").strip("\n```")
+                # Extract the JSON part if it's wrapped in a code block
+                if "```json" in response:
+                    response = response.strip("```json\n").strip("\n```")
 
-        report = CheckReport.model_validate_json(response)
+                report = CheckReport.model_validate_json(response)
+                break
+            except Exception as e:
+                self.log.error("Error in checking task: %s", e)
+                time.sleep(10)
+                continue
 
         with open(f"reports/{transaction_hash}_check_report.output.md", "w") as f:
             f.write(report.model_dump_json(indent=4))

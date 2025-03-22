@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 
 from openai import Client
 from pydantic import BaseModel, Field
@@ -53,15 +54,24 @@ class DomainExpertAnalyst:
             {"role": "system", "content": self.system_message},
             {"role": "assistant", "content": breakdown_prompt},
         ]
-        completion = self.client.chat.completions.create(
-            model=self.model, messages=messages, temperature=0.7
-        )
-        response = completion.choices[0].message.content
-        self.log.info("Breakdown response: %s", response)
 
-        plan_data = response.strip("```json\n").strip("\n```")
+        while True:
+            try:
+                completion = self.client.chat.completions.create(
+                    model=self.model, messages=messages, temperature=0.7
+                )
+                response = completion.choices[0].message.content
+                self.log.info("Breakdown response: %s", response)
 
-        plan = Plan.model_validate_json(plan_data)
+                plan_data = response.strip("```json\n").strip("\n```")
+
+                plan = Plan.model_validate_json(plan_data)
+                break
+            except Exception as e:
+                self.log.error("Error in breakdown: %s", e)
+                time.sleep(10)
+                continue
+
         self.log.info("Plan: %s", plan)
 
         self.plan = plan

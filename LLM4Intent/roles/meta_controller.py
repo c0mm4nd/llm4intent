@@ -1,4 +1,5 @@
 import os
+import time
 from openai import Client
 from pydantic import BaseModel, Field
 
@@ -50,7 +51,14 @@ Key Considerations:
 
 Known Tools:
 {tools}
-ALL ANALYTICS SHOULD NEVER DECODE the raw data directly by yourself, ALWAYS USE the tools provided!
+
+REQUIREMENTS for ALL analysts:
+- ALL ANALYTICS SHOULD NEVER DECODE the raw data directly by yourself, ALWAYS USE the tools provided!
+- When encountering Transfer Events, retrieve Token Info using get_contract_basic_info_from_jsonrpc.
+- When encountering Smart Contracts, use get_contract_ABI to get the contract's functions and events.
+- Only classify Swap or Swap-like Events as token exchanges; do not assume two Transfer Events constitute an exchange.
+- Off-Chain Considerations Must be relevant to the token in the transaction, and Do not infer intent unless there's significant news or a direct impact.
+- The abnormality perspective analyst should not assume normal intent beyond detected anomalies.
 
 The response must be in the following JSON format:
 {meta_plan_schema}
@@ -70,15 +78,23 @@ Make sure your response is valid JSON that follows this schema exactly.
                 ),
             },
         ]
-        completion = self.client.chat.completions.create(
-            model=self.model, messages=messages, temperature=1
-        )
-        response = completion.choices[0].message.content
+        while True:
+            try:
+                completion = self.client.chat.completions.create(
+                    model=self.model, messages=messages, temperature=1
+                )
+                response = completion.choices[0].message.content
 
-        self.log.info("Meta plan response: %s", response)
+                self.log.info("Meta plan response: %s", response)
 
-        plan_data = response.strip("```json\n").strip("\n```")
-        plan = MetaPlan.model_validate_json(plan_data)
+                plan_data = response.strip("```json\n").strip("\n```")
+                plan = MetaPlan.model_validate_json(plan_data)
+                break
+            except Exception as e:
+                self.log.error("Error in building meta plan: %s", e)
+                time.sleep(10)
+
+                continue
 
         os.makedirs("outputs", exist_ok=True)
         with open(f"outputs/{self.transaction_hash}_meta_plan.json", "w") as f:
