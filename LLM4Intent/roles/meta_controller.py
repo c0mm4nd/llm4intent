@@ -38,7 +38,7 @@ class MetaController:
 ROLE: You are the meta controller for bootstrapping the blockchain transaction intent analysis. You are responsible for building the analysis pipeline and coordinating the analysis perspectives.
 """.strip()
         self.human_message = """
-To analyze the intent behind the Ethereum transaction {transaction_hash}, we have assembled the team with as many as possible domain expert analyzers.
+To analyze the intent behind the Ethereum transaction {transaction_hash}, we have assembled the team with as many as possible domain expert analysts.
 Based on your expertise, please devise a structured plan for each analyst to follow. The plan should include multiple perspectives, each with be auto assigned to a specific agent.
 Each task should include a detailed prompt to guide the analysts effectively.
 

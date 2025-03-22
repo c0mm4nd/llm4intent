@@ -1,12 +1,13 @@
 import json
 import logging
+import tiktoken
 from typing import Callable, Dict, List
 from openai import Client
 from openai.types.chat import ChatCompletionMessage
 from LLM4Intent.common.utils import convert_tool, get_logger, get_prompt
 
 
-class QuestionSolverAnalyzer:
+class QuestionSolverAnalyst:
     def __init__(
         self,
         model: str,
@@ -17,13 +18,13 @@ class QuestionSolverAnalyzer:
         tools: List[Callable],
     ):
         self.name = "QuestionSolver"
-        self.model_name = model
+        self.model = model
         self.client = client
         self.main_perspective = main_perspective
         self.tools = tools
         self.facts = known_facts
         self.transaction_hash = transaction_hash
-        self.system_prompt = get_prompt("sub_analyzer").format(
+        self.system_prompt = get_prompt("question_solver").format(
             perspective=main_perspective
         )
         self.log = get_logger(
@@ -41,6 +42,11 @@ class QuestionSolverAnalyzer:
                 self.log.error(f"Failed to convert tool {tool.__name__}: {str(e)}")
                 # Skip this tool or create a simplified version if needed
         self.converted_tools = converted_tools
+
+        self.model_info = client.models.retrieve(self.model)
+        self.log.info(f"Model info: {self.model_info}")
+        self.token_limit = self.model_info.to_dict().get("token_limit", 130000)
+        self.log.warning(f"Token limit: {self.token_limit}")
 
     def call_tools(self, question: str, response: ChatCompletionMessage) -> list:
         tool_messages = [
@@ -83,6 +89,51 @@ class QuestionSolverAnalyzer:
 
         return tool_messages
 
+    # cut since earliest user message
+    def cut_history(self, previous_chat_history: list) -> list:
+        """
+        Cuts the chat history to include only messages from the earliest user message
+        that fits within the token limit.
+
+        Args:
+            previous_chat_history (list): The complete chat history
+
+        Returns:
+            list: A subset of the chat history starting from the earliest user message
+                 that fits within the token limit
+        """
+        # 寻找第一个用户消息的索引
+        if not previous_chat_history:
+            return []
+
+        # Step 1: 从后往前累积消息，尽可能多地包含消息
+        total_tokens = 0
+        accumulated_messages = []
+        for message in reversed(previous_chat_history):
+            tokens = len(message["content"].split())  # 简化为按空格分词估算 token 数
+            if total_tokens + tokens > self.token_limit:
+                break
+            accumulated_messages.append(message)
+            total_tokens += tokens
+
+        # 如果没有累积到任何消息，返回空列表
+        if not accumulated_messages:
+            return []
+
+        # Step 2: 恢复原始顺序
+        accumulated_messages.reverse()
+
+        # Step 3: 找到第一个用户消息并裁剪
+        for idx, message in enumerate(accumulated_messages):
+            if message["role"] == "user":
+                return accumulated_messages[idx:]
+
+        # 如果没有用户消息，返回空列表
+        self.log.error(
+            f"No user message found in pruned chat history {accumulated_messages}"
+        )
+        raise ValueError("No valid user message found in chat history")
+
     def analyze(self, previous_chat_history: list, question: str, prompt: str) -> str:
         """
         Analyze a specific sub-question using tools and LLM capabilities
@@ -114,11 +165,11 @@ class QuestionSolverAnalyzer:
 
             messages = [
                 {"role": "system", "content": self.system_prompt},
-                *chat_history,
+                *self.cut_history(chat_history),
             ]
 
             completion = self.client.chat.completions.create(
-                model=self.model_name,
+                model=self.model,
                 messages=messages,
                 tools=self.converted_tools,
                 tool_choice="auto",

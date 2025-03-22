@@ -102,7 +102,11 @@ def get_transaction_trace_from_jsonrpc(tx_hash: str) -> dict:
     Returns:
         dict: transaction trace
     """
-    return json.loads(Web3.to_json(w3.tracing.trace_transaction(tx_hash)))
+    traces = w3.tracing.trace_transaction(tx_hash)
+    # prune the traces
+    
+
+    return json.loads(Web3.to_json(traces))
 
 
 ####################### ADDRESS INFO #######################

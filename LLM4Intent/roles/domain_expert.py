@@ -15,9 +15,9 @@ class Plan(BaseModel):
 
 
 BREAKDOWN_PROMPT = """
-To analyze the intent behind the Ethereum transaction {transaction_hash}, we have assembled the team with multiple analyzers.
+To analyze the intent behind the Ethereum transaction {transaction_hash}, we have assembled the team with multiple analysts.
 
-Based on known and unknown facts, please devise a short bullet-point plan for each analyzer to follow. The plan should include the target of the analysis and the TODO items with detailed prompts for better handling each item.
+Based on known and unknown facts, please devise a short bullet-point plan for each analyst to follow. The plan should include the target of the analysis and the TODO items with detailed prompts for better handling each item.
 
 Here are some TIPs to help you with the plan and prompts:
 {tips}
@@ -27,17 +27,17 @@ Please output an answer in pure JSON format according to the following schema. T
 """
 
 
-class DomainExpertAnalyzer:
+class DomainExpertAnalyst:
     def __init__(self, model: str, client: Client, 
                  transaction_hash: str,
                  perspective: str, tips: str):
-        self.name = "DomainExpertlAnalyzer"
+        self.name = "DomainExpertAnalyst"
         self.model = model
         self.client = client
         self.perspective = perspective
         self.tips = tips
 
-        self.system_message = get_prompt("main_analyzer").format(perspective=self.perspective)
+        self.system_message = get_prompt("domain_expert").format(perspective=self.perspective)
         self.log = get_logger(f"{perspective}-DomainExpert", transaction_hash)
 
         self.plan = None
@@ -97,11 +97,11 @@ The intent inferred should be one of the following:
                     """,
                 },
             ]
-            self.log.debug("analyzer messages: %s", messages)
+            self.log.debug("Analyst messages: %s", messages)
             completion = self.client.chat.completions.create(
                 model=self.model, messages=messages, temperature=0
             )
-            self.log.debug("analyzer completion: %s", completion)
+            self.log.debug("Analyst completion: %s", completion)
             response = completion.choices[0].message.content
 
             # Save the analysis to the state

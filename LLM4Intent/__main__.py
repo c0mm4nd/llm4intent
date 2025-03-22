@@ -8,10 +8,10 @@ from openai import Client, OpenAI
 import argparse
 
 from LLM4Intent.common.utils import get_logger
-from LLM4Intent.roles.main_analyzer import DomainExpertAnalyzer
+from LLM4Intent.roles.domain_expert import DomainExpertAnalyst
 from LLM4Intent.roles.meta_controller import MetaController
 from LLM4Intent.roles.stateless_checker import StatelessChecker
-from LLM4Intent.roles.sub_analyzer import QuestionSolverAnalyzer
+from LLM4Intent.roles.question_solver import QuestionSolverAnalyst
 from LLM4Intent.roles.stateless_scorer import StatelessScorer
 
 from LLM4Intent.tools.annotated import *
@@ -56,7 +56,7 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
     all_available_tools = [
         get_transaction,
         get_transaction_receipt,
-        get_transaction_trace,
+        # get_transaction_trace, # too large for some model
         get_address_label,
         get_address_transactions_within_block_number_range,
         get_address_eth_balance_at_block_number,
@@ -80,7 +80,7 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
     meta_controller = MetaController("grok-2-latest", client, transaction_hash)
     meta_plan = meta_controller.build_meta_plan(all_available_tools)
     domain_experts = [
-        DomainExpertAnalyzer(
+        DomainExpertAnalyst(
             "grok-2-latest",
             client,
             transaction_hash=transaction_hash,
@@ -158,15 +158,15 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
 
     transaction_fact = collect_fact(transaction_hash)
 
-    main_analyzer_reports = {}
+    main_analyst_reports = {}
 
-    def run_expert(expert: DomainExpertAnalyzer) -> Tuple[str, str]:
+    def run_expert(expert: DomainExpertAnalyst) -> Tuple[str, str]:
         plan = expert.breakdown(transaction_hash)
 
         chat_histories = []
         for todo in plan.items:
             breakdown_question, item_prompt = todo.question, todo.prompt
-            sub_analyzer = QuestionSolverAnalyzer(
+            sub_analyst = QuestionSolverAnalyst(
                 "grok-2-latest",
                 client,
                 transaction_hash=transaction_hash,
@@ -175,7 +175,7 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
                 tools=all_available_tools,
             )
 
-            chat_histories = sub_analyzer.analyze(
+            chat_histories = sub_analyst.analyze(
                 chat_histories, breakdown_question, prompt=item_prompt
             )
 
@@ -189,19 +189,10 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
         }
         for future in concurrent.futures.as_completed(futures):
             perspective, analyzed_intent = future.result()
-            main_analyzer_reports[perspective] = analyzed_intent
-    # for analyzer in analyzers:
-    #     perspective, analyzed_intent = run_analyzer(analyzer)
-    #     main_analyzer_reports[perspective] = analyzed_intent
-
-    # Cross-validate findings between analyzers to detect inconsistencies
-    # cross_validation = {
-    #     "findings": main_analyzer_reports,
-    #     "transaction_fact": transaction_fact,
-    # }
+            main_analyst_reports[perspective] = analyzed_intent
 
     checker = StatelessChecker("grok-2-latest", client, transaction_hash)
-    check_report = checker.check(hierarchical_intents, main_analyzer_reports)
+    check_report = checker.check(hierarchical_intents, main_analyst_reports)
 
     logger.info("check_report {}".format(check_report))
 

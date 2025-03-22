@@ -37,15 +37,14 @@ class StatelessChecker:
         self,
         transaction_hash: str,
         hierarchical_intents: dict,
-        perspective_analyzer_reports: dict,
+        perspective_analyst_reports: dict,
     ) -> CheckReport:
         system_message = self.system_message.format()
 
         analysis = ""
-        for perspective, report in perspective_analyzer_reports.items():
+        for perspective, report in perspective_analyst_reports.items():
             analysis += f"Report on {perspective} perspective:\n{report}\n\n"
 
-        # Format the analyzer history and current analysis
         analysis_content = """
 Here are different perspective analysis reports for analyzing a same transaction:
 {analysis}
