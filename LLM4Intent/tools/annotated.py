@@ -294,7 +294,7 @@ def get_token_transfers_within_block_number_range(
     """Retrieves ERC20 token transfers for a token contract within a block number range
 
     Args:
-        contract_address: The address of the ERC20 token contract
+        erc20_contract_address: The address of the ERC20 token contract
         from_block: Starting block number
         to_block: Ending block number, at most 1000 blocks can be queried at once, i.e. to_block <= from_block + 1000
 
