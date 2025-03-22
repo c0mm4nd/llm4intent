@@ -68,7 +68,7 @@ class DomainExpertAnalyst:
                 plan = Plan.model_validate_json(plan_data)
                 break
             except Exception as e:
-                self.log.error("Error in breakdown: %s", e)
+                self.log.error(f"Error in breakdown: {e}")
                 time.sleep(10)
                 continue
 

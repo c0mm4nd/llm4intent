@@ -111,8 +111,9 @@ Wrap the output in `json` tags with the structure of the FinalReport.
                 self.log.debug(response)
                 response = response.strip("```json\n").strip("\n```")
                 report = FinalReport.model_validate_json(response)
+                break
             except Exception as e:
-                self.log.error("Error in scoring: %s", e)
+                self.log.error(f"Error in scoring: {e}")
                 time.sleep(10)
 
                 continue

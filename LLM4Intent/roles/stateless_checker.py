@@ -103,7 +103,7 @@ Make sure your response is valid JSON that follows this schema exactly."""
                 report = CheckReport.model_validate_json(response)
                 break
             except Exception as e:
-                self.log.error("Error in checking task: %s", e)
+                self.log.error(f"Error in checking: {e}")
                 time.sleep(10)
                 continue
 

@@ -91,7 +91,7 @@ Make sure your response is valid JSON that follows this schema exactly.
                 plan = MetaPlan.model_validate_json(plan_data)
                 break
             except Exception as e:
-                self.log.error("Error in building meta plan: %s", e)
+                self.log.error(f"Error in building meta plan: {e}")
                 time.sleep(10)
 
                 continue
