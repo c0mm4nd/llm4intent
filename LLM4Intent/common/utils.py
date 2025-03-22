@@ -1,5 +1,16 @@
 import logging
-from typing import Any, Callable, Dict, List, Literal, Tuple, Union, get_type_hints
+import os
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    Tuple,
+    Union,
+    get_type_hints,
+)
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
 logging.basicConfig(
@@ -7,10 +18,41 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 
+# Define log directory and file path
+LOG_DIR = "LLM4Intent/logs"
 
-def get_logger(name: str) -> logging.Logger:
+# Ensure log directory exists
+os.makedirs(LOG_DIR, exist_ok=True)
+
+# Dictionary to store file handlers for different transaction hashes
+transaction_handlers = {}
+
+
+def get_logger(name: str, transaction_hash: str) -> logging.Logger:
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
+
+    log_file = os.path.join(LOG_DIR, f"{transaction_hash}.log")
+
+    # Check if we already have a handler for this transaction
+    if transaction_hash not in transaction_handlers:
+        # Create new handler for this transaction
+        handler = logging.FileHandler(log_file)
+        formatter = logging.Formatter(
+            "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        )
+        handler.setFormatter(formatter)
+        transaction_handlers[transaction_hash] = handler
+
+    # Check if this logger already has the transaction-specific handler
+    has_transaction_handler = any(
+        handler is transaction_handlers[transaction_hash] for handler in logger.handlers
+    )
+
+    # Add transaction-specific handler if not already present
+    if not has_transaction_handler:
+        logger.addHandler(transaction_handlers[transaction_hash])
+
     return logger
 
 

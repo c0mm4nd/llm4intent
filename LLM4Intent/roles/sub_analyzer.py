@@ -5,25 +5,30 @@ from openai import Client
 from openai.types.chat import ChatCompletionMessage
 from LLM4Intent.common.utils import convert_tool, get_logger, get_prompt
 
-class DomainExpertAnalyzer:
+
+class QuestionSolverAnalyzer:
     def __init__(
         self,
         model: str,
         client: Client,
+        transaction_hash: str,
         known_facts: str,
         main_perspective: str,
         tools: List[Callable],
     ):
-        self.name = "DomainExpertAnalyzer"
+        self.name = "QuestionSolver"
         self.model_name = model
         self.client = client
         self.main_perspective = main_perspective
         self.tools = tools
         self.facts = known_facts
+        self.transaction_hash = transaction_hash
         self.system_prompt = get_prompt("sub_analyzer").format(
             perspective=main_perspective
         )
-        self.log = get_logger(f"{self.main_perspective} expert")
+        self.log = get_logger(
+            f"{self.main_perspective}-QuestionSolver", transaction_hash
+        )
         self.tool_map = {tool.__name__: tool for tool in tools}
 
         # Convert tools safely with error handling
@@ -46,7 +51,9 @@ class DomainExpertAnalyzer:
             tool_name = tool_call.function.name
             tool_args = json.loads(tool_call.function.arguments)
 
-            self.log.warning(f"For {question} call Tool: {tool_name} with args {tool_args}")
+            self.log.warning(
+                f"For {question} call Tool: {tool_name} with args {tool_args}"
+            )
 
             tool = self.tool_map.get(tool_name)
             if tool:

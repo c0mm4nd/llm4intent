@@ -1,3 +1,4 @@
+import os
 import json
 from typing import List
 from openai import Client
@@ -42,17 +43,20 @@ class FinalReport(BaseModel):
 
 
 class StatelessScorer:
-    def __init__(self, model: str, client: Client):
+    def __init__(self, model: str, client: Client, transaction_hash: str):
         self.name = "FinalEvaluator"
         self.model = model
 
         self.client = client
 
         self.system_message = get_prompt("stateless_scorer")
-        self.log = get_logger("FinalEvaluator")
+        self.log = get_logger("FinalEvaluator", transaction_hash=transaction_hash)
 
     def score(
-        self, check_report: CheckReport, hierarchical_intents: dict
+        self,
+        transaction_hash: str,
+        check_report: CheckReport,
+        hierarchical_intents: dict,
     ) -> FinalReport:
         human_message = """
 Evaluate step by step as below:
@@ -100,7 +104,8 @@ Wrap the output in `json` tags with the structure of the FinalReport.
         response = response.strip("```json\n").strip("\n```")
         report = FinalReport.model_validate_json(response)
 
-        with open("score_report.output.md", "w") as f:
+        os.makedirs("reports", exist_ok=True)
+        with open(f"reports/{transaction_hash}_score_report.output.md", "w") as f:
             f.write(report.model_dump_json(indent=4))
 
         return report

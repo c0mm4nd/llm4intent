@@ -5,8 +5,6 @@ from pydantic import BaseModel, Field
 
 from LLM4Intent.common.utils import get_logger, get_prompt
 
-logger = get_logger("StatelessChecker")
-
 
 class AnalysisWeight(BaseModel):
     perspective: str = Field(description="The analyzing perspective")
@@ -20,6 +18,7 @@ class AnalysisWeight(BaseModel):
         description="List of contradictions or missing logical mistakes in the analysis"
     )
 
+
 class CheckReport(BaseModel):
     weighted_analyses: List[AnalysisWeight] = Field(
         description="List of analyses with their assigned credibility weights"
@@ -27,18 +26,19 @@ class CheckReport(BaseModel):
 
 
 class StatelessChecker:
-    def __init__(self, model: str, client: Client):
-        self.name = "checker"
+    def __init__(self, model: str, client: Client, transaction_hash: str):
+        self.name = "TaskChecker"
         self.model = model
         self.client = client
         self.system_message = get_prompt("stateless_checker")
-        self.log = get_logger("Checker")
+        self.log = get_logger("TaskChecker", transaction_hash=transaction_hash)
 
     def check(
-        self, hierarchical_intents: dict, perspective_analyzer_reports: dict
+        self,
+        transaction_hash: str,
+        hierarchical_intents: dict,
+        perspective_analyzer_reports: dict,
     ) -> CheckReport:
-        chat_history = []
-
         system_message = self.system_message.format()
 
         analysis = ""
@@ -57,7 +57,7 @@ from the hierarchical intents below best matches the user's intent. Provide just
 
 Provide a weighted assessment of intents and credibilities from each perspective in the analysis.
 - Review the provided analysis carefully
-- For each domain question point, assign a credibility weight (0.0-1.0) based on:
+- For each micro-task question point, assign a credibility weight (0.0-1.0) based on:
   - Evidence quality
   - Reasoning soundness
   - Consistency with blockchain behaviors
@@ -98,7 +98,7 @@ Make sure your response is valid JSON that follows this schema exactly."""
 
         report = CheckReport.model_validate_json(response)
 
-        with open("check_report.output.md", "w") as f:
+        with open(f"reports/{transaction_hash}_check_report.output.md", "w") as f:
             f.write(report.model_dump_json(indent=4))
 
         return report
