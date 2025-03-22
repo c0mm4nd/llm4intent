@@ -181,6 +181,20 @@ def test_get_contract_basic_info_from_jsonrpc() -> str:
     assert contract_basic_info["owner"] == "0x" + "0" * 40
     assert contract_basic_info["total_supply"] == 420000000000000000000000
 
+def test_get_contract_basic_info_from_jsonrpc_1() -> str:
+    check_jsonable(
+        get_contract_basic_info_from_jsonrpc(
+            "0x9Ed15383940CC380fAEF0a75edacE507cC775f22", 22_000_000
+        )
+    )
+
+    contract_basic_info = get_contract_basic_info_from_jsonrpc(
+        "0x9Ed15383940CC380fAEF0a75edacE507cC775f22", 22_000_000
+    )
+    print(contract_basic_info)
+
+    assert contract_basic_info["name"] == "Swell Earn ETH"
+    assert contract_basic_info["symbol"] == "earnETH"
 
 def test_get_contract_basic_info_from_jsonrpc_2() -> str:
     check_jsonable(
@@ -209,3 +223,4 @@ def test_get_transaction_time_from_jsonrpc() -> str:
     )
     print(time)
     check_jsonable(time)
+

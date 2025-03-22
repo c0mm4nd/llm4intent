@@ -158,17 +158,16 @@ def get_address_transactions_within_block_number_range_from_jsonrpc(
     return json.loads(Web3.to_json(txs))
 
 
-# 查询 ERC20 代币余额和转账历史
-@DeprecationWarning
+# 查询 ERC20 代币余额
 def get_address_token_balance_at_block_number_from_jsonrpc(
-    address: str, contract_address: str, block_number: int
+    address: str, erc20_contract_address: str, block_number: int
 ) -> int:
     """
     Get the ERC20 token balance of an address at a specific block number.
 
     Args:
         address (str): The Ethereum address to query.
-        contract_address (str): The ERC20 token contract address.
+        erc20_contract_address (str): The ERC20 token contract address.
         block_number (int): The block number to check the balance at.
 
     Returns:
@@ -179,7 +178,7 @@ def get_address_token_balance_at_block_number_from_jsonrpc(
         Web3.to_json(
             w3.eth.call(
                 {
-                    "to": contract_address,
+                    "to": erc20_contract_address,
                     "data": Web3.keccak(text="balanceOf(address)").hex()[:10]
                     + "0" * 24
                     + Web3.to_bytes(hexstr=address).hex(),
