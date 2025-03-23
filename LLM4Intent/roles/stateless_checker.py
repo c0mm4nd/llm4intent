@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from typing import List, Dict, Any, Optional, Mapping
 from openai import Client
@@ -107,6 +108,7 @@ Make sure your response is valid JSON that follows this schema exactly."""
                 time.sleep(10)
                 continue
 
+        os.makedirs("reports", exist_ok=True)
         with open(f"reports/{transaction_hash}_check_report.output.md", "w") as f:
             f.write(report.model_dump_json(indent=4))
 

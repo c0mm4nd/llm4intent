@@ -210,7 +210,7 @@ def get_address_token_balance_at_block_number(
         str: Token balance
     """
     return get_address_token_balance_at_block_number_from_jsonrpc(
-        token_address, address, block_number
+        address, token_address, block_number
     )
 
 
