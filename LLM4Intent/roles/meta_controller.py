@@ -37,20 +37,28 @@ class MetaController:
 
         self.system_message = """
 ROLE: You are the meta controller for bootstrapping the blockchain transaction intent analysis. You are responsible for building the analysis pipeline and coordinating the analysis perspectives.
-""".strip()
-        self.human_message = """
-To analyze the intent behind the Ethereum transaction {transaction_hash}, we have assembled the team with as many as possible domain expert analysts.
+
+ACTION: To analyze the intent behind the Ethereum transaction {transaction_hash}, we have assembled the team with many domain expert analysts.
 Based on your expertise, please devise a structured plan for each analyst to follow. The plan should include multiple perspectives, each with be auto assigned to a specific agent.
 Each task should include a detailed prompt to guide the analysts effectively.
 
-Key Considerations:
-- Smart Contract Behavior: Examine the transaction from a smart contract perspective, including interactions, functions called, and contract-specific details.
-- Anomaly Detection: Identify any irregularities or suspicious patterns in the transaction.
-- Off-Chain Situation: Assess the broader market situation and external factors that might influence the transaction.
-- On-Chain Context: Investigate the transaction's historical context, including fund sources, prior movements, and associated addresses.
+Suggest Considerations:
+- Smart Contract Behavior: 
+    Analyze transaction interactions with smart contracts, detailing function calls, inter-contract communication, and asset flow. This includes scrutiny of advanced features like upgradeable proxies, flash loans, and the underlying logic(i.e. where the yield comes from).
+- Anomaly Detection:
+    Identify unusual or suspicious patterns within the transaction. This encompasses deviations in gas costs, irregular address activity (e.g., sudden large inflows/outflows), potential wash trading indicators, MEV extraction attempts, interactions with known high-risk or sanctioned protocols/addresses, and unusual transaction sequencing or frequency.
+- Off-Chain Situation: 
+    Investigate relevant external (Web2) information that could provide context for the on-chain activity. This includes project reputation and news, regulatory announcements, broader macroeconomic trends, significant news events (hacks, exploits), and social media sentiment that might explain user actions or market movements reflected on-chain.
+- On-Chain Context: 
+    Examine the transaction within the broader blockchain environment, considering both historical and potential future interactions. This involves tracing the origin and destination of funds, analyzing past transaction patterns of involved addresses, understanding the behavioral history and risk profile of associated entities, and identifying potential connections to illicit activities or known actors.
+- Other Perspectives:
+    If you have other perspectives in mind, please add them to the plan.
 
 Known Tools:
 {tools}
+""".strip()
+        self.human_message = """
+To analyze the intent behind the Ethereum transaction {transaction_hash}, please devise a structured plan for each analyst to follow
 
 REQUIREMENTS for ALL analysts:
 - ALL ANALYSTS SHOULD NEVER DECODE the raw data directly by yourself, ALWAYS USE the tools provided!
@@ -58,22 +66,25 @@ REQUIREMENTS for ALL analysts:
 - When encountering Smart Contracts, use get_contract_ABI to get the contract's functions and events.
 - Only classify Swap or Swap-like Events as token exchanges; do not assume two Transfer Events constitute an exchange.
 - Off-Chain Considerations Must be relevant to the token in the transaction, and Do not infer intent unless there's significant news or a direct impact.
-- The abnormality perspective analyst should not assume normal intent beyond detected anomalies.
+- The Abnormality-related analyst should not assume normal intent beyond detected anomalies, i.e. say it's the Unknown category.
 
-The response must be in the following JSON format:
+The response must be in the following JSON format, make sure your response is a valid JSON that follows this schema exactly:
 {meta_plan_schema}
-Make sure your response is valid JSON that follows this schema exactly.
 """.strip()
         self.log = get_logger("MetaController", transaction_hash)
 
     def build_meta_plan(self, tools: list) -> MetaPlan:
         messages = [
-            {"role": "system", "content": self.system_message},
+            {
+                "role": "system",
+                "content": self.system_message.format(
+                    tools=[convert_tool(tool) for tool in tools],
+                    transaction_hash=self.transaction_hash,
+                ),
+            },
             {
                 "role": "user",
                 "content": self.human_message.format(
-                    transaction_hash=self.transaction_hash,
-                    tools=[convert_tool(tool) for tool in tools],
                     meta_plan_schema=MetaPlan.model_json_schema(),
                 ),
             },
