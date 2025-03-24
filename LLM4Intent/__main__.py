@@ -218,6 +218,10 @@ def start():
     txs = config.get("txs", []) + config.get("tfs", [])
     hierarchical_intents = json.load(open("intent_cat.json"))
 
+    if len(txs) > 5:
+        import random
+        txs = random.sample(txs, min(5, len(txs)))
+
     for transaction_hash in txs:
         workflow(transaction_hash, hierarchical_intents)
 

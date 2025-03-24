@@ -174,6 +174,7 @@ def get_address_token_balance_at_block_number_from_jsonrpc(
         int: The ERC20 token balance of the address at the specified block number.
     """
     address = Web3.to_checksum_address(address)
+    erc20_contract_address = Web3.to_checksum_address(erc20_contract_address)
     return json.loads(
         Web3.to_json(
             w3.eth.call(

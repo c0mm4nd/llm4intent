@@ -12,13 +12,13 @@ class Perspective(BaseModel):
         description="The description of the perspective, explaining the focus of the analysis",
     )
     prompt: str = Field(
-        description="The prompt for the perspective, helping the analytics to analyze the transaction better and more effectively from this perspective",
+        description="The prompt for the perspective, helping the analysts to analyze the transaction better and more effectively from this perspective",
     )
     tool_suggestions: list[str] = Field(
-        description="The list of tools used in the perspective, providing suggestions for the analytics",
+        description="The list of tools used in the perspective, providing suggestions for the analysts",
     )
     tips: list[str] = Field(
-        description="The tips for the perspective, guiding the analytics to analyze the transaction more effectively",
+        description="The tips for the perspective, guiding the analysts to analyze the transaction more effectively",
     )
 
 
@@ -53,7 +53,7 @@ Known Tools:
 {tools}
 
 REQUIREMENTS for ALL analysts:
-- ALL ANALYTICS SHOULD NEVER DECODE the raw data directly by yourself, ALWAYS USE the tools provided!
+- ALL ANALYSTS SHOULD NEVER DECODE the raw data directly by yourself, ALWAYS USE the tools provided!
 - When encountering Transfer Events, retrieve Token Info using get_contract_basic_info_from_jsonrpc.
 - When encountering Smart Contracts, use get_contract_ABI to get the contract's functions and events.
 - Only classify Swap or Swap-like Events as token exchanges; do not assume two Transfer Events constitute an exchange.
