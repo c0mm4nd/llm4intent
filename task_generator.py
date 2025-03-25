@@ -3,6 +3,7 @@ from LLM4Intent.tools.annotated import (
     get_token_transfers_within_block_number_range,
     get_transactions_to_address_within_block_number_range,
 )
+from web3research import Web3Research
 import json
 import random
 import os
@@ -46,6 +47,10 @@ contracts = set(
         "0x56ee175fe37cd461486ce3c3166e0cafccd9843f",
         "0x14fee680690900ba0cccfc76ad70fd1b95d10e16",
         "0x88800092ff476844f74dc2fc427974bbee2794ae",
+        # Add WETH, USDT, USDC
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
     ]
 )
 
@@ -55,25 +60,22 @@ for contract in contracts:
         print(f"Skipping {contract}")
         continue
 
-    tfs = get_token_transfers_within_block_number_range(contract, 0, 23_000_000)
-    txs = get_transactions_to_address_within_block_number_range(contract, 0, 23_000_000)
-    tfs = [tf["transactionHash"] for tf in tfs]
-    txs = [tx["hash"] for tx in txs]
-    os.makedirs("./task_samples", exist_ok=True)
-    with open(f"./tasks/{contract}.json", "w") as f:
-        json.dump(
-            {
-                "txs": txs,
-                "tfs": tfs,
-            },
-            f,
-        )
+    # directly use clickhouse sampling
+    w3r = Web3Research(api_token=os.getenv("W3R_API_KEY"))
+    eth = w3r.ethereum(backend=os.getenv("W3R_BACKEND"))
+
+    tfs = list(
+        eth.query(
+            f"SELECT hex(transactionHash) as hash FROM ethereum.events WHERE topic0 = unhex('ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') AND (topic1 = unhex('{"0" * 24 + contract.removeprefix("0x")}') OR topic2 = unhex('{"0" * 24 + contract.removeprefix("0x")}')) ORDER BY rand() LIMIT 100"
+        ).named_results()
+    )
+    print(f"Got {len(tfs)} token transfers")
+    txs = list(
+        eth.query(
+            f"SELECT hex(hash) as hash FROM ethereum.transactions WHERE to = unhex('{contract.removeprefix("0x")}')  ORDER BY rand() LIMIT 100"
+        ).named_results()
+    )
+    print(f"Got {len(txs)} transactions and {len(tfs)} token transfers")
     os.makedirs("./task_samples", exist_ok=True)
     with open(f"./task_samples/{contract}.json", "w") as f:
-        json.dump(
-            {
-                "txs": random.sample(txs, min(len(txs), 100)),
-                "tfs": random.sample(tfs, min(len(tfs), 100)),
-            },
-            f,
-        )
+        json.dump({"txs": txs, "tfs": tfs}, f)
