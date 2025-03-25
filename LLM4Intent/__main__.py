@@ -7,6 +7,9 @@ from dotenv import load_dotenv
 from openai import Client, OpenAI
 import argparse
 
+from web3 import Web3
+from web3research import Web3Research
+
 from LLM4Intent.common.utils import get_logger
 from LLM4Intent.roles.domain_expert import DomainExpertAnalyst
 from LLM4Intent.roles.meta_controller import MetaController
@@ -170,6 +173,50 @@ def start():
     for transaction_hash in txs:
         workflow(transaction_hash, hierarchical_intents)
 
+def sample():
+    # read config from argparser
+    parser = argparse.ArgumentParser(description="LLM4Intent")
+    parser.add_argument("--contract", type=str, required=True)
+    args = parser.parse_args()
+
+    contract = args.contract
+    contract = Web3.to_checksum_address(contract)
+    print(contract)
+
+    # directly use clickhouse sampling
+    w3r = Web3Research(api_token=os.getenv("W3R_API_KEY"))
+    eth = w3r.ethereum(backend=os.getenv("W3R_BACKEND"))
+
+    tfs = [
+        result["hash"]
+        for result in list(
+            eth.query(
+                f"SELECT hex(transactionHash) as hash, count(logIndex) as cnt FROM ethereum.events WHERE topic0 = unhex('ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') AND (topic1 = unhex('{"0" * 24 + contract.removeprefix("0x")}') OR topic2 = unhex('{"0" * 24 + contract.removeprefix("0x")}')) GROUP BY transactionHash HAVING cnt > 0 ORDER BY rand() LIMIT 100"
+            ).named_results()
+        )
+    ]
+    print(f"Got {len(tfs)} token transfers")
+    txs = [
+        result["hash"]
+        for result in list(
+            eth.query(
+                f"SELECT hex(hash) as hash FROM ethereum.transactions WHERE to = unhex('{contract.removeprefix("0x")}') ORDER BY rand() LIMIT 100"
+            ).named_results()
+        )
+    ]
+
+    print(f"Got {len(txs)} transactions and {len(tfs)} token transfers")
+
+    txs = list(set(txs + tfs))
+    import random
+    txs = random.sample(txs, min(5, len(txs)))
+
+    hierarchical_intents = json.load(open("intent_cat.json"))
+
+    for transaction_hash in txs:
+        workflow(transaction_hash, hierarchical_intents)
+
+    print(f"Sampled transactions: {txs}")
 
 # Run with fastapi
 def serve():

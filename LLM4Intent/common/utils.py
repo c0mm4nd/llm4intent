@@ -20,7 +20,7 @@ logging.basicConfig(
 )
 
 # Define log directory and file path
-LOG_DIR = "LLM4Intent/logs"
+LOG_DIR = "logs"
 
 # Ensure log directory exists
 os.makedirs(LOG_DIR, exist_ok=True)

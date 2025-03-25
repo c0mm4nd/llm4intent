@@ -64,17 +64,23 @@ for contract in contracts:
     w3r = Web3Research(api_token=os.getenv("W3R_API_KEY"))
     eth = w3r.ethereum(backend=os.getenv("W3R_BACKEND"))
 
-    tfs = list(
-        eth.query(
-            f"SELECT hex(transactionHash) as hash FROM ethereum.events WHERE topic0 = unhex('ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') AND (topic1 = unhex('{"0" * 24 + contract.removeprefix("0x")}') OR topic2 = unhex('{"0" * 24 + contract.removeprefix("0x")}')) ORDER BY rand() LIMIT 100"
-        ).named_results()
-    )
+    tfs = [
+        result["hash"]
+        for result in list(
+            eth.query(
+                f"SELECT hex(transactionHash) as hash, count(logIndex) as cnt FROM ethereum.events WHERE topic0 = unhex('ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') AND (topic1 = unhex('{"0" * 24 + contract.removeprefix("0x")}') OR topic2 = unhex('{"0" * 24 + contract.removeprefix("0x")}')) GROUP BY transactionHash HAVING cnt > 0 ORDER BY rand() LIMIT 100"
+            ).named_results()
+        )
+    ]
     print(f"Got {len(tfs)} token transfers")
-    txs = list(
-        eth.query(
-            f"SELECT hex(hash) as hash FROM ethereum.transactions WHERE to = unhex('{contract.removeprefix("0x")}')  ORDER BY rand() LIMIT 100"
-        ).named_results()
-    )
+    txs = [
+        result["hash"]
+        for result in list(
+            eth.query(
+                f"SELECT hex(hash) as hash FROM ethereum.transactions WHERE to = unhex('{contract.removeprefix("0x")}') ORDER BY rand() LIMIT 100"
+            ).named_results()
+        )
+    ]
     print(f"Got {len(txs)} transactions and {len(tfs)} token transfers")
     os.makedirs("./task_samples", exist_ok=True)
     with open(f"./task_samples/{contract}.json", "w") as f:
