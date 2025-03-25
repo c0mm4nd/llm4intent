@@ -23,7 +23,7 @@ load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 # 默认模型配置
-DEFAULT_MODEL_NAME = "openai/gpt-4o-mini"  # 根据需要替换为实际模型，例如 "gpt-4o"
+DEFAULT_MODEL_NAME = "grok-2-latest" #"openai/gpt-4o-mini"  # 根据需要替换为实际模型，例如 "gpt-4o"
 SUMMARIZING_MODEL_NAME = "gpt-4o-mini"
 THINKING_MODEL_NAME = "gpt-4o-mini"
 TOKEN_LIMIT = 128000  # 根据模型调整
@@ -77,11 +77,11 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
         extract_webpage_info_by_urls,
     ]
 
-    meta_controller = MetaController("grok-2-latest", client, transaction_hash)
+    meta_controller = MetaController(DEFAULT_MODEL_NAME, client, transaction_hash)
     meta_plan = meta_controller.build_meta_plan(all_available_tools)
     domain_experts = [
         DomainExpertAnalyst(
-            "grok-2-latest",
+            DEFAULT_MODEL_NAME,
             client,
             transaction_hash=transaction_hash,
             perspective=perspective.name,
@@ -94,68 +94,6 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
         for perspective in meta_plan.perspectives
     ]
 
-    #     defi_contract_analyzer = DomainExpertAnalyzer(
-    #         "grok-2-latest",
-    #         client,
-    #         perspective="DeFi Contract Analysis",
-    #         tips="""
-    # To analyze the contract, you must understand its functions and the events it emits.
-    # You can use the following tools (not limited) to analyze the contract:
-    # - get_contract_basic_info: to get the basic information of the contract, if the contract is a proxy, try analyzing the implementation contract
-    # - get_contract_ABI: to get the contract's functions and events
-    # - get_function_signature: to get the signature of a specific function
-    # - get_event_signature: to decode the hex signature of a specific event in the logs
-    # - get_contract_source_code: to get the source code of the contract, if available
-    # - get_address_label: to get the label of the contract creator, token addresses etc.
-    # - get_contract_creation: to get the creator address of the contract, maybe it has a special meaning
-    # NEVER try decoding the raw data directly by yourself, ALWAYS use the tools provided.
-    # """,
-    #     )
-    #     context_analyzer = DomainExpertAnalyzer(
-    #         "grok-2-latest",
-    #         client,
-    #         perspective="Transaction Contextual Information",
-    #         tips="""
-    # To analyze the context, you must understand the sender, receiver, and the purpose of the transaction.
-    # You can use the following tools (not limited) to analyze the context:
-    # - get_address_transactions_within_block_number_range: to get the transactions of an address within a block number range
-    # - get_address_token_balance_at_block_number: to get the token balance of an address at a specific block number
-    # - get_address_eth_balance_at_block_number: to get the ETH balance of an address at a specific block number
-    # - get_address_token_transfers_within_block_number_range: to get the token transfers of an address within a block number range
-    # - get_token_transfers_within_block_number_range: to get the token transfers of a contract within a block number range
-    # NEVER try decoding the transaction data or logs directly yourself, ALWAYS use the tools provided.
-    # """,
-    #     )
-    #     market_analyzer = DomainExpertAnalyzer(
-    #         "grok-2-latest",
-    #         client,
-    #         perspective="Market Analysis",
-    #         tips=""""
-    # To analyze the market situation, you must understand the market conditions and the impact on the transaction.
-    # You can use the following tools  (not limited) to analyze the market:
-    # - get_transaction_time: to get the time of the transaction
-    # - search_webpages: to search for relevant webpages related to the transaction, contract, or addresses
-    # - extract_webpage_info_by_urls: to extract information from the webpages found
-    # NEVER try decoding the raw data directly by yourself, ALWAYS use the tools provided.
-    # """,
-    #     )
-    #     abnormality_analyzer = DomainExpertAnalyzer(
-    #         "grok-2-latest",
-    #         client,
-    #         perspective="Abnormality Detection",
-    #         tips="""
-    # To detect abnormalities, you must understand the normal behavior and patterns in the transaction, trying to compare the transaction with the normal ones.
-    # You can use the following tools (not limited) to detect abnormalities:
-    # - get_transaction_trace: to get the trace of the transaction, checking whether it is an exploit
-    # - get_contract_storage_at_block_number: to get the contract storage at the transaction block number and the previous block number, checking for any changes
-    # - get_contract_code_at_block_number: to get the contract code at a specific block number, checking whether it's a specific contract for exploiting
-    # - get_address_transactions_within_block_number_range: to get the transactions of an address within a block number range, checking the money laundering pattern
-    # - get_address_token_transfers_within_block_number_range: to get the token transfers of an address within a block number range, checking the money laundering pattern
-    # - get_token_transfers_within_block_number_range: to get the ERC20 token transfers(swaps) within a block number range, checking whether it's a rugpull etc.
-    # NEVER try decoding the raw data directly by yourself, ALWAYS use the tools provided.
-    # """,
-    #     )
-
     transaction_fact = collect_fact(transaction_hash)
 
     main_analyst_reports = {}
@@ -167,7 +105,7 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
         for todo in plan.items:
             breakdown_question, item_prompt = todo.question, todo.prompt
             sub_analyst = QuestionSolverAnalyst(
-                "grok-2-latest",
+                DEFAULT_MODEL_NAME,
                 client,
                 transaction_hash=transaction_hash,
                 known_facts=transaction_fact,
@@ -191,19 +129,25 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
             perspective, analyzed_intent = future.result()
             main_analyst_reports[perspective] = analyzed_intent
 
-    checker = StatelessChecker("grok-2-latest", client, transaction_hash)
+    checker = StatelessChecker(DEFAULT_MODEL_NAME, client, transaction_hash)
     check_report = checker.check(
         transaction_hash, hierarchical_intents, main_analyst_reports
     )
 
     logger.info("check_report {}".format(check_report))
 
-    scorer = StatelessScorer("grok-2-latest", client, transaction_hash)
+    scorer = StatelessScorer(DEFAULT_MODEL_NAME, client, transaction_hash)
     final_report = scorer.score(
         transaction_hash, main_analyst_reports, check_report, hierarchical_intents
     )
 
     logger.warning("Final report: {}".format(final_report))
+
+    return {
+        "perspective_reports": main_analyst_reports,
+        "check_report": check_report,
+        "final_report": final_report,
+    }
 
 
 def start():
@@ -220,11 +164,45 @@ def start():
 
     if len(txs) > 5:
         import random
+
         txs = random.sample(txs, min(5, len(txs)))
 
     for transaction_hash in txs:
         workflow(transaction_hash, hierarchical_intents)
 
+
+# Run with fastapi
+def serve():
+    import uvicorn
+    from fastapi import FastAPI
+
+    app = FastAPI()
+
+    @app.get("/")
+    async def read_root():
+        return {"Hello": "World"}
+
+    @app.get("/start")
+    async def read_item():
+        return {"status": "success"}
+
+    uvicorn.run(app, host="0.0.0.0", port=58000)
+
+# demo with gradio
+def demo():
+    import gradio as gr
+    hierarchical_intents = json.load(open("intent_cat.json"))
+    
+    def analyze(transaction_hash: str):
+        return workflow(transaction_hash, hierarchical_intents)
+
+    gr.Interface(
+        fn=analyze,
+        inputs="text",
+        outputs="json",
+        title="LLM4Intent",
+        description="Recognize the intent of the transaction",
+    ).launch(share=True)
 
 if __name__ == "__main__":
     start()

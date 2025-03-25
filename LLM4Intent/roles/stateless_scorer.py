@@ -4,7 +4,7 @@ import time
 from typing import List
 from openai import Client
 from pydantic import BaseModel, Field
-from LLM4Intent.common.utils import get_logger, get_prompt
+from LLM4Intent.common.utils import get_logger, get_prompt, try_validate_json
 from LLM4Intent.roles.stateless_checker import CheckReport
 
 
@@ -109,8 +109,17 @@ Wrap the output in `json` tags with the structure of the FinalReport.
                 )
                 response = completion.choices[0].message.content
                 self.log.debug(response)
-                response = response.strip("```json\n").strip("\n```")
-                report = FinalReport.model_validate_json(response)
+                reports = [
+                    try_validate_json(FinalReport, no_prefix.strip("\n```"))
+                    for no_prefix in response.split("```json\n")
+                    if no_prefix and '"$defs"' not in no_prefix and "```" in no_prefix
+                ]
+                existing_reports = [report for report in reports if report]
+                if not existing_reports:
+                    raise ValueError("No valid JSON found in the response {}".format(response))
+                # else return the first non-None
+                report = existing_reports[0]
+
                 break
             except Exception as e:
                 self.log.error(f"Error in scoring: {e}")

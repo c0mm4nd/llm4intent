@@ -12,6 +12,7 @@ from typing import (
     get_type_hints,
 )
 from langchain_core.utils.function_calling import convert_to_openai_tool
+from pydantic import BaseModel
 
 logging.basicConfig(
     level=logging.INFO,
@@ -70,3 +71,10 @@ def convert_tool(tool: Callable) -> Dict[str, Any]:
         # strict=True, # Not supported by Grok
     )
     return schema
+
+
+def try_validate_json(base: BaseModel, data: str):
+    try:
+        return base.model_validate_json(data)
+    except ValueError as e:
+        raise None

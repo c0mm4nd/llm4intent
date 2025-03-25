@@ -4,13 +4,13 @@ import time
 
 from openai import Client
 from pydantic import BaseModel, Field
-from LLM4Intent.common.utils import get_logger, get_prompt
+from LLM4Intent.common.utils import get_logger, get_prompt, try_validate_json
 
 class TODOItem(BaseModel):
     question: str = Field(..., description="The TODO item in the plan, in form of a question")
     prompt: str = Field(..., description="The detailed prompt for better handling the question")
 
-class Plan(BaseModel):
+class PerspectivePlan(BaseModel):
     target: str = Field(..., description="The target of the plan")
     items: list[TODOItem] = Field(..., description="The TODO items in the plan")
 
@@ -43,11 +43,11 @@ class DomainExpertAnalyst:
 
         self.plan = None
 
-    def breakdown(self, transaction_hash) -> Plan:
+    def breakdown(self, transaction_hash) -> PerspectivePlan:
         breakdown_prompt = BREAKDOWN_PROMPT.format(
             transaction_hash=transaction_hash,
             tips=self.tips,
-            plan_json_schema=Plan.model_json_schema(),
+            plan_json_schema=PerspectivePlan.model_json_schema(),
         )
 
         messages = [
@@ -63,9 +63,17 @@ class DomainExpertAnalyst:
                 response = completion.choices[0].message.content
                 self.log.info("Breakdown response: %s", response)
 
-                plan_data = response.strip("```json\n").strip("\n```")
+                plans = [
+                    try_validate_json(PerspectivePlan, no_prefix.strip("\n```"))
+                    for no_prefix in response.split("```json\n")
+                    if no_prefix and '"$defs"' not in no_prefix and "```" in no_prefix
+                ]
+                existing_plans = [plan for plan in plans if plan]
 
-                plan = Plan.model_validate_json(plan_data)
+                if not existing_plans:
+                    raise ValueError("No valid JSON found in the response {}".format(response))
+
+                plan = existing_plans[0]
                 break
             except Exception as e:
                 self.log.error(f"Error in breakdown: {e}")

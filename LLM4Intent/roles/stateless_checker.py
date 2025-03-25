@@ -5,7 +5,7 @@ from typing import List, Dict, Any, Optional, Mapping
 from openai import Client
 from pydantic import BaseModel, Field
 
-from LLM4Intent.common.utils import get_logger, get_prompt
+from LLM4Intent.common.utils import get_logger, get_prompt, try_validate_json
 
 
 class PerspectiveWeight(BaseModel):
@@ -66,11 +66,11 @@ Provide a weighted assessment of intents and credibilities from each perspective
   - Calculate a confidence score for each perspective
   - and so on...
 
-Return your report in the following JSON format:
+The response MUST be in the following JSON schema:
 
 {check_report_schema}
 
-Make sure your response is valid JSON that follows this schema exactly."""
+Make sure your response is ONE valid JSON that follows this schema exactly."""
 
         messages = [
             {"role": "system", "content": system_message},
@@ -97,11 +97,17 @@ Make sure your response is valid JSON that follows this schema exactly."""
                 self.log.debug(completion)
                 response = completion.choices[0].message.content
 
-                # Extract the JSON part if it's wrapped in a code block
-                if "```json" in response:
-                    response = response.strip("```json\n").strip("\n```")
-
-                report = CheckReport.model_validate_json(response)
+                reports = [
+                    try_validate_json(CheckReport, no_prefix.strip("\n```"))
+                    for no_prefix in response.split("```json\n")
+                    if no_prefix and '"$defs"' not in no_prefix and "```" in no_prefix
+                ]
+                existing_reports = [report for report in reports if report]
+                if not existing_reports:
+                    raise ValueError(
+                        "No valid JSON found in the response {}".format(response)
+                    )
+                report = existing_reports[0]
                 break
             except Exception as e:
                 self.log.error(f"Error in checking: {e}")

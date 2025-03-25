@@ -3,7 +3,7 @@ import time
 from openai import Client
 from pydantic import BaseModel, Field
 
-from LLM4Intent.common.utils import convert_tool, get_logger
+from LLM4Intent.common.utils import convert_tool, get_logger, try_validate_json
 
 
 class Perspective(BaseModel):
@@ -68,8 +68,11 @@ REQUIREMENTS for ALL analysts:
 - Off-Chain Considerations Must be relevant to the token in the transaction, and Do not infer intent unless there's significant news or a direct impact.
 - The Abnormality-related analyst should not assume normal intent beyond detected anomalies, i.e. say it's the Unknown category.
 
-The response must be in the following JSON format, make sure your response is a valid JSON that follows this schema exactly:
+The response MUST be in the following JSON schema:
+
 {meta_plan_schema}
+
+Make sure your response is ONE valid JSON that follows this schema exactly
 """.strip()
         self.log = get_logger("MetaController", transaction_hash)
 
@@ -85,6 +88,7 @@ The response must be in the following JSON format, make sure your response is a 
             {
                 "role": "user",
                 "content": self.human_message.format(
+                    transaction_hash=self.transaction_hash,
                     meta_plan_schema=MetaPlan.model_json_schema(),
                 ),
             },
@@ -92,14 +96,24 @@ The response must be in the following JSON format, make sure your response is a 
         while True:
             try:
                 completion = self.client.chat.completions.create(
-                    model=self.model, messages=messages, temperature=1
+                    model=self.model,
+                    messages=messages,
+                    temperature=1,
                 )
                 response = completion.choices[0].message.content
 
                 self.log.info("Meta plan response: %s", response)
+                plans = [
+                    try_validate_json(MetaPlan, no_prefix.strip("\n```"))
+                    for no_prefix in response.split("```json\n")
+                    if no_prefix and '"$defs"' not in no_prefix and "```" in no_prefix
+                ]
+                existing_plans = [plan for plan in plans if plan]
+                if not existing_plans:
+                    raise ValueError("No valid JSON found in the response {}".format(response))
+                # else return the first non-None
+                plan = existing_plans[0]
 
-                plan_data = response.strip("```json\n").strip("\n```")
-                plan = MetaPlan.model_validate_json(plan_data)
                 break
             except Exception as e:
                 self.log.error(f"Error in building meta plan: {e}")
