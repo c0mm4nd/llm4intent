@@ -9,3 +9,11 @@ __pycache__
 *.log
 .vscode/
 .idea/
+
+projects/
+tasks/
+task_samples/
+.gradio/
+output*/
+
+*.zip
