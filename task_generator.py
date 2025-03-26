@@ -65,7 +65,7 @@ for contract in contracts:
     eth = w3r.ethereum(backend=os.getenv("W3R_BACKEND"))
 
     tfs = [
-        result["hash"]
+        "0x" + result["hash"].lower()
         for result in list(
             eth.query(
                 f"SELECT hex(transactionHash) as hash, count(logIndex) as cnt FROM ethereum.events WHERE topic0 = unhex('ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') AND (topic1 = unhex('{"0" * 24 + contract.removeprefix("0x")}') OR topic2 = unhex('{"0" * 24 + contract.removeprefix("0x")}')) GROUP BY transactionHash HAVING cnt > 0 ORDER BY rand() LIMIT 100"
@@ -74,7 +74,7 @@ for contract in contracts:
     ]
     print(f"Got {len(tfs)} token transfers")
     txs = [
-        result["hash"]
+        "0x" + result["hash"].lower()
         for result in list(
             eth.query(
                 f"SELECT hex(hash) as hash FROM ethereum.transactions WHERE to = unhex('{contract.removeprefix("0x")}') ORDER BY rand() LIMIT 100"
