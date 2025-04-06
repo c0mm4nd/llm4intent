@@ -19,12 +19,6 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 
-# Define log directory and file path
-LOG_DIR = "logs"
-
-# Ensure log directory exists
-os.makedirs(LOG_DIR, exist_ok=True)
-
 # Dictionary to store file handlers for different transaction hashes
 transaction_handlers = {}
 
@@ -33,7 +27,10 @@ def get_logger(name: str, transaction_hash: str) -> logging.Logger:
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
 
-    log_file = os.path.join(LOG_DIR, f"{transaction_hash}.log")
+    if not os.path.exists("logs"):
+        os.makedirs("logs")
+
+    log_file = os.path.join("logs", f"{transaction_hash}.log")
 
     # Check if we already have a handler for this transaction
     if transaction_hash not in transaction_handlers:
@@ -55,12 +52,6 @@ def get_logger(name: str, transaction_hash: str) -> logging.Logger:
         logger.addHandler(transaction_handlers[transaction_hash])
 
     return logger
-
-
-def get_prompt(agent_name: str) -> str:
-    with open(f"LLM4Intent/prompts/{agent_name}_prompt.txt") as f:
-        return f.read()
-
 
 def convert_tool(tool: Callable) -> Dict[str, Any]:
     if tool is None:

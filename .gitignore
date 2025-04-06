@@ -17,3 +17,7 @@ task_samples/
 output*/
 
 *.zip
+
+single_results/
+single_with_tools_results/
+tx_samples

@@ -5,7 +5,7 @@ from typing import List, Dict, Any, Optional, Mapping
 from openai import Client
 from pydantic import BaseModel, Field
 
-from LLM4Intent.common.utils import get_logger, get_prompt, try_validate_json
+from LLM4Intent.common.utils import get_logger, try_validate_json
 
 
 class PerspectiveWeight(BaseModel):
@@ -32,7 +32,11 @@ class StatelessChecker:
         self.name = "TaskChecker"
         self.model = model
         self.client = client
-        self.system_message = get_prompt("stateless_checker")
+        self.system_message = """
+ROLE: Intent Analysis Report Evaluator
+
+You are an expert evaluator to check the logical consistency and reasoning chain of the analysis result. You need to evaluate the provided analysis step by step and identify any contradictions or missing logical links. You should infer the intent for each provided analysis report and credibilities and provide an explanation for the classifications.
+""".strip()
         self.log = get_logger("TaskChecker", transaction_hash=transaction_hash)
 
     def check(
@@ -85,7 +89,7 @@ Make sure your response is ONE valid JSON that follows this schema exactly."""
         ]
 
         self.log.debug(messages)
-        
+
         while True:
             try:
                 completion = self.client.chat.completions.create(
@@ -114,8 +118,8 @@ Make sure your response is ONE valid JSON that follows this schema exactly."""
                 time.sleep(10)
                 continue
 
-        os.makedirs("reports", exist_ok=True)
-        with open(f"reports/{transaction_hash}_check_report.output.md", "w") as f:
+        os.makedirs("check_reports", exist_ok=True)
+        with open(f"check_reports/{transaction_hash}.output.md", "w") as f:
             f.write(report.model_dump_json(indent=4))
 
         return report

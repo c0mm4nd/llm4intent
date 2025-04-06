@@ -4,7 +4,7 @@ import time
 from typing import List
 from openai import Client
 from pydantic import BaseModel, Field
-from LLM4Intent.common.utils import get_logger, get_prompt, try_validate_json
+from LLM4Intent.common.utils import get_logger, try_validate_json
 from LLM4Intent.roles.stateless_checker import CheckReport
 
 
@@ -53,7 +53,9 @@ class StatelessScorer:
 
         self.client = client
 
-        self.system_message = get_prompt("stateless_scorer")
+        self.system_message = """
+ROLE: You are the final evaluator determining the intent of the transaction.
+""".strip()
         self.log = get_logger("FinalEvaluator", transaction_hash=transaction_hash)
 
     def score(
@@ -116,7 +118,9 @@ Wrap the output in `json` tags with the structure of the FinalReport.
                 ]
                 existing_reports = [report for report in reports if report]
                 if not existing_reports:
-                    raise ValueError("No valid JSON found in the response {}".format(response))
+                    raise ValueError(
+                        "No valid JSON found in the response {}".format(response)
+                    )
                 # else return the first non-None
                 report = existing_reports[0]
 
@@ -127,8 +131,8 @@ Wrap the output in `json` tags with the structure of the FinalReport.
 
                 continue
 
-        os.makedirs("reports", exist_ok=True)
-        with open(f"reports/{transaction_hash}_score_report.output.md", "w") as f:
+        os.makedirs("score_reports", exist_ok=True)
+        with open(f"score_reports/{transaction_hash}.output.md", "w") as f:
             f.write(report.model_dump_json(indent=4))
 
         return report

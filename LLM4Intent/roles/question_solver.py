@@ -4,7 +4,7 @@ import tiktoken
 from typing import Callable, Dict, List
 from openai import Client
 from openai.types.chat import ChatCompletionMessage
-from LLM4Intent.common.utils import convert_tool, get_logger, get_prompt
+from LLM4Intent.common.utils import convert_tool, get_logger
 
 
 class QuestionSolverAnalyst:
@@ -24,9 +24,13 @@ class QuestionSolverAnalyst:
         self.tools = tools
         self.facts = known_facts
         self.transaction_hash = transaction_hash
-        self.system_prompt = get_prompt("question_solver").format(
+        self.system_prompt = """
+ROLE: You are a professional blockchain transaction intent analyst on the {perspective} domain, good at solving questions. Below I will present you a request. Keep in mind that you are Ken Jennings-level with trivia, and Mensa-level with puzzles, so there should be a deep well to draw from.
+ACTION: Collect as much information as possible about the transaction from the {perspective} perspective for the main analyst digging the real intent, until the request is fully satisfied. Provide complete information and conclusions in your analysis. DO NOT ask questions or request further instructions - simply provide your best complete analysis based on available information. When you have fully addressed the request, please say END.
+""".format(
             perspective=main_perspective
-        )
+        ).strip()
+
         self.log = get_logger(
             f"{self.main_perspective}-QuestionSolver", transaction_hash
         )

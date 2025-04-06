@@ -110,7 +110,9 @@ Make sure your response is ONE valid JSON that follows this schema exactly
                 ]
                 existing_plans = [plan for plan in plans if plan]
                 if not existing_plans:
-                    raise ValueError("No valid JSON found in the response {}".format(response))
+                    raise ValueError(
+                        "No valid JSON found in the response {}".format(response)
+                    )
                 # else return the first non-None
                 plan = existing_plans[0]
 
@@ -121,8 +123,8 @@ Make sure your response is ONE valid JSON that follows this schema exactly
 
                 continue
 
-        os.makedirs("outputs", exist_ok=True)
-        with open(f"outputs/{self.transaction_hash}_meta_plan.json", "w") as f:
+        os.makedirs("meta_plans", exist_ok=True)
+        with open(f"meta_plans/{self.transaction_hash}.json", "w") as f:
             f.write(plan.model_dump_json(indent=4))
 
         return plan

@@ -26,7 +26,9 @@ load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 # 默认模型配置
-DEFAULT_MODEL_NAME = "grok-2-latest" #"openai/gpt-4o-mini"  # 根据需要替换为实际模型，例如 "gpt-4o"
+DEFAULT_MODEL_NAME = (
+    "grok-2-latest"  # "openai/gpt-4o-mini"  # 根据需要替换为实际模型，例如 "gpt-4o"
+)
 SUMMARIZING_MODEL_NAME = "gpt-4o-mini"
 THINKING_MODEL_NAME = "gpt-4o-mini"
 TOKEN_LIMIT = 128000  # 根据模型调整
@@ -156,60 +158,80 @@ def workflow(transaction_hash: str, hierarchical_intents: Mapping):
 def start():
     # read config from argparser
     parser = argparse.ArgumentParser(description="LLM4Intent")
+    parser.add_argument("--pwd", type=str, default=".")
     parser.add_argument("--config", type=str, default="config.json")
     args = parser.parse_args()
 
     # read config from file
     config = json.load(open(args.config))
+
+    hierarchical_intents = json.load(open("intent_cat.json"))
+    # set working directory
+    if args.pwd != ".":
+        if not os.path.exists(args.pwd):
+            os.makedirs(args.pwd)
+        print(f"Creating directory: {args.pwd}")
+    else:
+        print(f"Using current directory: {os.getcwd()}")
+
     # read transactions from the file
     txs = config.get("txs", []) + config.get("tfs", [])
-    hierarchical_intents = json.load(open("intent_cat.json"))
 
-    if len(txs) > 5:
-        import random
-
-        txs = random.sample(txs, min(5, len(txs)))
+    # change working directory
+    os.chdir(args.pwd)
+    print(f"Working directory: {os.getcwd()}")
 
     for transaction_hash in txs:
         workflow(transaction_hash, hierarchical_intents)
+
 
 def sample():
     # read config from argparser
     parser = argparse.ArgumentParser(description="LLM4Intent")
     parser.add_argument("--contract", type=str, required=True)
+    parser.add_argument("--txs", type=int, default=100)
+    parser.add_argument("--tfs", type=int, default=100)
+    parser.add_argument("--final", type=int, default=5)
     args = parser.parse_args()
 
     contract = args.contract
     contract = Web3.to_checksum_address(contract)
     print(contract)
 
+    txs_limit = args.txs
+    tfs_limit = args.tfs
+    final_limit = args.final
+
     # directly use clickhouse sampling
     w3r = Web3Research(api_token=os.getenv("W3R_API_KEY"))
     eth = w3r.ethereum(backend=os.getenv("W3R_BACKEND"))
 
-    tfs = [
-        result["hash"]
-        for result in list(
-            eth.query(
-                f"SELECT hex(transactionHash) as hash, count(logIndex) as cnt FROM ethereum.events WHERE topic0 = unhex('ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') AND (topic1 = unhex('{"0" * 24 + contract.removeprefix("0x")}') OR topic2 = unhex('{"0" * 24 + contract.removeprefix("0x")}')) GROUP BY transactionHash HAVING cnt > 0 ORDER BY rand() LIMIT 100"
-            ).named_results()
-        )
-    ]
-    print(f"Got {len(tfs)} token transfers")
-    txs = [
-        result["hash"]
-        for result in list(
-            eth.query(
-                f"SELECT hex(hash) as hash FROM ethereum.transactions WHERE to = unhex('{contract.removeprefix("0x")}') ORDER BY rand() LIMIT 100"
-            ).named_results()
-        )
-    ]
+    txs = []
+    if tfs_limit > 0:
+        txs += [
+            "0x" + result["hash"].lower()
+            for result in list(
+                eth.query(
+                    f"SELECT hex(transactionHash) as hash, count(logIndex) as cnt FROM ethereum.events WHERE topic0 = unhex('ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef') AND address = unhex('{contract.removeprefix("0x")}') GROUP BY transactionHash HAVING cnt > 0 ORDER BY rand() LIMIT {tfs_limit}"
+                ).named_results()
+            )
+        ]
 
-    print(f"Got {len(txs)} transactions and {len(tfs)} token transfers")
+    if txs_limit > 0:
+        txs += [
+            "0x" + result["hash"].lower()
+            for result in list(
+                eth.query(
+                    f"SELECT hex(hash) as hash FROM ethereum.transactions WHERE to = unhex('{contract.removeprefix("0x")}') ORDER BY rand() LIMIT {txs_limit}"
+                ).named_results()
+            )
+        ]
 
-    txs = list(set(txs + tfs))
+    print(f"Got {len(txs)} transactions")
+
     import random
-    txs = random.sample(txs, min(5, len(txs)))
+
+    txs = random.sample(txs, min(final_limit, len(txs)))
 
     hierarchical_intents = json.load(open("intent_cat.json"))
 
@@ -217,6 +239,7 @@ def sample():
         workflow(transaction_hash, hierarchical_intents)
 
     print(f"Sampled transactions: {txs}")
+
 
 # Run with fastapi
 def serve():
@@ -235,11 +258,13 @@ def serve():
 
     uvicorn.run(app, host="0.0.0.0", port=58000)
 
+
 # demo with gradio
 def demo():
     import gradio as gr
+
     hierarchical_intents = json.load(open("intent_cat.json"))
-    
+
     def analyze(transaction_hash: str):
         return workflow(transaction_hash, hierarchical_intents)
 
@@ -250,6 +275,7 @@ def demo():
         title="LLM4Intent",
         description="Recognize the intent of the transaction",
     ).launch(share=True)
+
 
 if __name__ == "__main__":
     start()
