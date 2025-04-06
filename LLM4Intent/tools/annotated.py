@@ -24,6 +24,7 @@ from LLM4Intent.tools.jsonrpc import (
 )
 from LLM4Intent.tools.web2 import (
     extract_webpage_info_by_urls_from_tavily,
+    get_address_labels_from_blocksec,
     get_address_labels_from_github_repo,
     get_contract_ABI_from_whatsabi,
     get_function_signatures_from_signature_database,
@@ -111,6 +112,7 @@ def get_address_token_transfers_within_block_number_range(
         address, from_block, to_block
     )
 
+
 def get_token_transfers_from_address_within_block_number_range(
     address: str, start_block: int, end_block: int
 ) -> List[Dict]:
@@ -124,7 +126,10 @@ def get_token_transfers_from_address_within_block_number_range(
     Returns:
         List[Dict]: List of token transfer events
     """
-    return get_token_transfers_from_address_within_block_number_range_from_web3research(address, start_block, end_block)
+    return get_token_transfers_from_address_within_block_number_range_from_web3research(
+        address, start_block, end_block
+    )
+
 
 def get_token_transfers_to_address_within_block_number_range(
     address: str, start_block: int, end_block: int
@@ -139,7 +144,9 @@ def get_token_transfers_to_address_within_block_number_range(
     Returns:
         List[Dict]: List of token transfer events
     """
-    return get_token_transfers_to_address_within_block_number_range_from_web3research(address, start_block, end_block)
+    return get_token_transfers_to_address_within_block_number_range_from_web3research(
+        address, start_block, end_block
+    )
 
 
 def get_address_transactions_within_block_number_range(
@@ -308,7 +315,6 @@ def get_token_transfers_within_block_number_range(
     )
 
 
-
 """-------------etherscan-------------"""
 
 
@@ -466,7 +472,14 @@ def get_address_label(address: str) -> list[dict]:
     Returns:
         list[dict]: The labels for the address
     """
-    return get_address_labels_from_github_repo(address)
+
+    etherscan_labels = get_address_labels_from_github_repo(address)
+    blocksec_labels = get_address_labels_from_blocksec([address])[0]
+
+    return {
+        "etherscan_labels": etherscan_labels,
+        "private_labels": blocksec_labels,
+    }
 
 
 def get_transaction_time(transaction_hash: str) -> str:

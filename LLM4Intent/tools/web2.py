@@ -65,6 +65,8 @@ def get_address_labels_from_github_repo(address: str) -> list:
 
     response = requests.get(url)
 
+    # [{"address":"0x4838b106fce9647bdf1e7877bf73ce8b0bad5f97","chainId":1,"label":"mev-builder","nameTag":"Titan Builder"}]
+
     return response.json()
 
 

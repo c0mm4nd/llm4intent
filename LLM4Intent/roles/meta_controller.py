@@ -45,8 +45,6 @@ Each task should include a detailed prompt to guide the analysts effectively.
 Suggest Considerations:
 - Smart Contract Behavior: 
     Analyze transaction interactions with smart contracts, detailing function calls, inter-contract communication, and asset flow. This includes scrutiny of advanced features like upgradeable proxies, flash loans, and the underlying logic(i.e. where the yield comes from).
-- Anomaly Detection:
-    Identify unusual or suspicious patterns within the transaction. This encompasses deviations in gas costs, irregular address activity (e.g., sudden large inflows/outflows), potential wash trading indicators, MEV extraction attempts, interactions with known high-risk or sanctioned protocols/addresses, and unusual transaction sequencing or frequency.
 - Off-Chain Situation: 
     Investigate relevant external (Web2) information that could provide context for the on-chain activity. This includes project reputation and news, regulatory announcements, broader macroeconomic trends, significant news events (hacks, exploits), and social media sentiment that might explain user actions or market movements reflected on-chain.
 - On-Chain Context: 
@@ -66,7 +64,6 @@ REQUIREMENTS for ALL analysts:
 - When encountering Smart Contracts, use get_contract_ABI to get the contract's functions and events.
 - Only classify Swap or Swap-like Events as token exchanges; do not assume two Transfer Events constitute an exchange.
 - Off-Chain Considerations Must be relevant to the token in the transaction, and Do not infer intent unless there's significant news or a direct impact.
-- The Abnormality-related analyst should not assume normal intent beyond detected anomalies, i.e. say it's the Unknown category.
 
 The response MUST be in the following JSON schema:
 
