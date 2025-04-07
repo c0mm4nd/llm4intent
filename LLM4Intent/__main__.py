@@ -160,6 +160,9 @@ def start():
     parser = argparse.ArgumentParser(description="LLM4Intent")
     parser.add_argument("--pwd", type=str, default=".")
     parser.add_argument("--config", type=str, default="config.json")
+    parser.add_argument("--openai-api-key", type=str)
+    parser.add_argument("--openai-base-url", type=str)
+
     args = parser.parse_args()
 
     # read config from file
@@ -180,6 +183,12 @@ def start():
     # change working directory
     os.chdir(args.pwd)
     print(f"Working directory: {os.getcwd()}")
+
+    # overwrite env variables
+    if args.openai_api_key:
+        os.environ["OPENAI_API_KEY"] = args.openai_api_key
+    if args.openai_base_url:
+        os.environ["OPENAI_API_BASE"] = args.openai_base_url
 
     for transaction_hash in txs:
         if os.path.exists(os.path.join("score_reports", f"{transaction_hash}.output.md")):
