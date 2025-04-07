@@ -2,7 +2,7 @@ import json
 import logging
 import tiktoken
 from typing import Callable, Dict, List
-from openai import Client
+from openai import BadRequestError, Client
 from openai.types.chat import ChatCompletionMessage
 from LLM4Intent.common.utils import convert_tool, get_logger
 
@@ -230,14 +230,32 @@ ACTION: Collect as much information as possible about the transaction from the {
                     tool_choice="auto",
                     temperature=0,
                 )
+            except BadRequestError as e:
+                if "maximum" in str(e).lower():
+                    self.log.warning(
+                        f"Max context length exceeded for question: {question} ({e}), rolling back history"
+                    )
+                    chat_history = self.rollback_history(chat_history, e)
+                    continue
+                else:
+                    # raise unknown error
+                    raise e
             except Exception as e:
                 # back to last user message when rate limit
-                if "Rate" in str(e) or "Quota" in str(e) or "Resource" in str(e):
+                if (
+                    "rate" in str(e).lower()
+                    or "quota" in str(e).lower()
+                    or "resource" in str(e).lower()
+                    or "maximum" in str(e).lower()
+                ):
                     self.log.warning(
                         f"Rate limit exceeded for question: {question}, rolling back history"
                     )
                     chat_history = self.rollback_history(chat_history, e)
-                continue
+                    continue
+                else:
+                    # raise unknown error
+                    raise e
 
             response = completion.choices[0].message
 
