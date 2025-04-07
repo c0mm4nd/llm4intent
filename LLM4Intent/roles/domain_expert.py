@@ -6,9 +6,15 @@ from openai import Client
 from pydantic import BaseModel, Field
 from LLM4Intent.common.utils import get_logger, try_validate_json
 
+
 class TODOItem(BaseModel):
-    question: str = Field(..., description="The TODO item in the plan, in form of a question")
-    prompt: str = Field(..., description="The detailed prompt for better handling the question")
+    question: str = Field(
+        ..., description="The TODO item in the plan, in form of a question"
+    )
+    prompt: str = Field(
+        ..., description="The detailed prompt for better handling the question"
+    )
+
 
 class PerspectivePlan(BaseModel):
     target: str = Field(..., description="The target of the plan")
@@ -29,9 +35,14 @@ Please output an answer in pure JSON format according to the following schema. T
 
 
 class DomainExpertAnalyst:
-    def __init__(self, model: str, client: Client, 
-                 transaction_hash: str,
-                 perspective: str, tips: str):
+    def __init__(
+        self,
+        model: str,
+        client: Client,
+        transaction_hash: str,
+        perspective: str,
+        tips: str,
+    ):
         self.name = "DomainExpertAnalyst"
         self.model = model
         self.client = client
@@ -40,27 +51,10 @@ class DomainExpertAnalyst:
 
         self.system_message = """
 ROLE: You are a professional blockchain transaction intent analyst on {perspective} domain. Below I will present you a request. Keep in mind that you are Ken Jennings-level with trivia, and Mensa-level with puzzles, so there should be a deep well to draw from.
-
 ACTION: Analyze the blockchain transaction intent from the {perspective} perspective for digging the real intent.
-
-THOUGHT PROCESS:
-1. First, I'll examine all raw data from the perspective of {perspective}
-2. I'll identify key patterns and anomalies in this data
-3. I'll consider multiple working hypotheses about the intent
-4. I'll evaluate each hypothesis against the evidence
-5. I'll eliminate unlikely hypotheses and focus on the most probable ones
-6. I'll connect this analysis to known blockchain behavior patterns
-7. I'll draw a conclusion about the most likely intent
-
-FORMAT:
-- Start with a summary of key findings
-- Provide step-by-step reasoning for your analysis
-- Clearly state your conclusions about the intent
-- Indicate confidence level and any remaining uncertainties
-- Reference specific transaction details to support your analysis
-
-Remember to focus on the {perspective} perspective while conducting your analysis.
-        """.format(perspective=self.perspective).strip()
+        """.format(
+            perspective=self.perspective
+        ).strip()
 
         self.log = get_logger(f"{perspective}-DomainExpert", transaction_hash)
 
@@ -94,7 +88,9 @@ Remember to focus on the {perspective} perspective while conducting your analysi
                 existing_plans = [plan for plan in plans if plan]
 
                 if not existing_plans:
-                    raise ValueError("No valid JSON found in the response {}".format(response))
+                    raise ValueError(
+                        "No valid JSON found in the response {}".format(response)
+                    )
 
                 plan = existing_plans[0]
                 break

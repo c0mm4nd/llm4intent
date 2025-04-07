@@ -474,12 +474,13 @@ def get_address_label(address: str) -> list[dict]:
     """
 
     etherscan_labels = get_address_labels_from_github_repo(address)
-    blocksec_labels = get_address_labels_from_blocksec([address])[0]
+    # blocksec_labels = get_address_labels_from_blocksec([address])[0]
 
-    return {
-        "etherscan_labels": etherscan_labels,
-        "private_labels": blocksec_labels,
-    }
+    # return {
+    #     "etherscan_labels": etherscan_labels,
+    #     "private_labels": blocksec_labels,
+    # }
+    return etherscan_labels
 
 
 def get_transaction_time(transaction_hash: str) -> str:

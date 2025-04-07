@@ -100,6 +100,9 @@ def get_address_impl_labels_from_blocksec(addresses: List[str]) -> list:
 
 
 def get_address_labels_from_blocksec(addresses: List[str]) -> list:
+    if isinstance(addresses, str):
+        addresses = [addresses]
+
     addresses = [Web3.to_checksum_address(address) for address in addresses]
     url = "https://extension.blocksec.com/api/v1/address-label"
 
@@ -112,6 +115,8 @@ def get_address_labels_from_blocksec(addresses: List[str]) -> list:
             "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
         },
     )
+
+    print("Response:", response.text)
 
     # [
     #   {

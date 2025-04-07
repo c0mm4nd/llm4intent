@@ -1,5 +1,5 @@
 from LLM4Intent.tools.annotated import get_function_signature
-from LLM4Intent.tools.web2 import get_address_labels_from_github_repo, get_address_labels_from_blocksec
+from LLM4Intent.tools.web2 import get_address_impl_labels_from_blocksec, get_address_labels_from_github_repo, get_address_labels_from_blocksec
 
 
 def test_get_address_labels_from_github_repo():
@@ -13,7 +13,11 @@ def test_get_function_signature():
     assert signatures == []
 
 def test_get_address_impl_labels_from_meta_suites():
-    labels = get_address_labels_from_blocksec("0x01D26f8c5cC009868A4BF66E268c17B057fF7A73")
+    labels = get_address_impl_labels_from_blocksec(["0x01D26f8c5cC009868A4BF66E268c17B057fF7A73"])
     print(labels)
     assert labels
 
+def test_get_address_labels_from_meta_suites():
+    labels = get_address_labels_from_blocksec(["0x01D26f8c5cC009868A4BF66E268c17B057fF7A73"])
+    print(labels)
+    assert labels

@@ -26,7 +26,7 @@ class QuestionSolverAnalyst:
         self.transaction_hash = transaction_hash
         self.system_prompt = """
 ROLE: You are a professional blockchain transaction intent analyst on the {perspective} domain, good at solving questions. Below I will present you a request. Keep in mind that you are Ken Jennings-level with trivia, and Mensa-level with puzzles, so there should be a deep well to draw from.
-ACTION: Collect as much information as possible about the transaction from the {perspective} perspective for the main analyst digging the real intent, until the request is fully satisfied. Provide complete information and conclusions in your analysis. DO NOT ask questions or request further instructions - simply provide your best complete analysis based on available information. When you have fully addressed the request, please say END.
+ACTION: Collect as much information as possible about the transaction from the {perspective} perspective for the main analyst digging the real intent, until the request is fully satisfied. Provide complete information and conclusions in your analysis. DO NOT ask questions or request further instructions - simply provide your best complete analysis based on available information. NEVER use any placeholder when requesting. When you have fully addressed the request, please say END.
 """.format(
             perspective=main_perspective
         ).strip()
@@ -95,8 +95,8 @@ ACTION: Collect as much information as possible about the transaction from the {
 
     def cut_history(self, previous_chat_history: list) -> list:
         """
-        Cuts the chat history to include only messages from the earliest user message
-        that fits within the token limit.
+        Cuts the chat history to include only messages that fit within the token limit.
+        If possible, starts from the earliest user message that fits.
         """
         if not previous_chat_history:
             return []
@@ -111,7 +111,7 @@ ACTION: Collect as much information as possible about the transaction from the {
             # Add tokens for basic message structure (~4 tokens)
             return role_tokens + content_tokens + 4
 
-        # Step 1: 从后往前累积消息，尽可能多地包含消息
+        # Step 1: Accumulate messages from back to front
         total_tokens = 0
         accumulated_messages = []
         for message in reversed(previous_chat_history):
@@ -121,23 +121,24 @@ ACTION: Collect as much information as possible about the transaction from the {
             accumulated_messages.append(message)
             total_tokens += tokens
 
-        # 如果没有累积到任何消息，返回空列表
+        # If no messages were accumulated, return empty list
         if not accumulated_messages:
             return []
 
-        # Step 2: 恢复原始顺序
+        # Step 2: Restore original order
         accumulated_messages.reverse()
 
-        # Step 3: 找到第一个用户消息并裁剪
+        # Step 3: Try to find the first user message and trim from there
         for idx, message in enumerate(accumulated_messages):
             if message["role"] == "user":
                 return accumulated_messages[idx:]
 
-        # 如果没有用户消息，返回空列表
-        self.log.error(
-            f"No user message found in pruned chat history {accumulated_messages}"
+        # If no user message found, return all accumulated messages
+        # This is the key change - don't raise an error, just return what we have
+        self.log.warning(
+            f"No user message found in pruned chat history, returning all accumulated messages"
         )
-        raise ValueError("No valid user message found in chat history")
+        return accumulated_messages
 
     def rollback_history(self, previous_chat_history: list, e: Exception) -> list:
         """
@@ -230,8 +231,12 @@ ACTION: Collect as much information as possible about the transaction from the {
                     temperature=0,
                 )
             except Exception as e:
-                # back to last user message
-                chat_history = self.rollback_history(chat_history, e)
+                # back to last user message when rate limit
+                if "Rate" in str(e) or "Quota" in str(e) or "Resource" in str(e):
+                    self.log.warning(
+                        f"Rate limit exceeded for question: {question}, rolling back history"
+                    )
+                    chat_history = self.rollback_history(chat_history, e)
                 continue
 
             response = completion.choices[0].message
