@@ -182,6 +182,9 @@ def start():
     print(f"Working directory: {os.getcwd()}")
 
     for transaction_hash in txs:
+        if os.path.exists(os.path.join("score_reports", f"{transaction_hash}.output.md")):
+            print(f"Transaction {transaction_hash} already analyzed.")
+            continue
         workflow(transaction_hash, hierarchical_intents)
 
 
