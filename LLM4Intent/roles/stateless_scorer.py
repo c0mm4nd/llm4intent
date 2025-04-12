@@ -114,7 +114,7 @@ Wrap the output in `json` tags with the structure of the FinalReport.
                 reports = [
                     try_validate_json(FinalReport, no_prefix.strip("\n```"))
                     for no_prefix in response.split("```json\n")
-                    if no_prefix and '"$defs"' not in no_prefix and "```" in no_prefix
+                    if no_prefix and '"$defs"' not in no_prefix 
                 ]
                 existing_reports = [report for report in reports if report]
                 if not existing_reports:

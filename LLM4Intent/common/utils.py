@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 from typing import (
@@ -68,4 +69,8 @@ def try_validate_json(base: BaseModel, data: str):
     try:
         return base.model_validate_json(data)
     except ValueError as e:
-        raise None
+        try:
+            return base(**json.loads(data))
+        except Exception as json_error:
+            raise ValueError("Invalid JSON data") from json_error
+            

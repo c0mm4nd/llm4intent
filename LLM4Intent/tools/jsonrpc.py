@@ -548,6 +548,9 @@ def check_is_ERC1967_proxy(contract_address: str, block_number: int) -> Optional
     implementation_address = Web3.to_checksum_address(storage_value[-20:].hex())
     return implementation_address
 
+# def check_is_ERC4626_vault(contract_address: str, block_number: int) -> bool:
+
+
 
 def get_contract_basic_info_from_jsonrpc(
     contract_address: str, block_number: int
@@ -556,6 +559,8 @@ def get_contract_basic_info_from_jsonrpc(
 
     is_ERC1167_proxy = check_is_ERC1167_proxy(contract_address, block_number)
     is_ERC1967_proxy = check_is_ERC1967_proxy(contract_address, block_number)
+
+    # is_ERC4626_vault
 
     default_name = (
         "No Name"
@@ -572,7 +577,7 @@ def get_contract_basic_info_from_jsonrpc(
             block_number,
         )
         or default_name,
-        is_proxy=is_ERC1167_proxy or is_ERC1967_proxy,
+        is_proxy=is_ERC1167_proxy or is_ERC1967_proxy or "Not Proxy",
         symbol=_try_w3_call_fetch_str(
             {
                 "to": contract_address,
@@ -580,7 +585,7 @@ def get_contract_basic_info_from_jsonrpc(
             },
             block_number,
         )
-        or "Not Proxy",
+        or "Not ERC20",
         total_supply=_try_w3_call_fetch_int(
             {
                 "to": contract_address,

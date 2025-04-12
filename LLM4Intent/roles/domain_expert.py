@@ -83,7 +83,7 @@ ACTION: Analyze the blockchain transaction intent from the {perspective} perspec
                 plans = [
                     try_validate_json(PerspectivePlan, no_prefix.strip("\n```"))
                     for no_prefix in response.split("```json\n")
-                    if no_prefix and '"$defs"' not in no_prefix and "```" in no_prefix
+                    if no_prefix and '"$defs"' not in no_prefix 
                 ]
                 existing_plans = [plan for plan in plans if plan]
 

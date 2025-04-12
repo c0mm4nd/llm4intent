@@ -27,7 +27,7 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 # 默认模型配置
 DEFAULT_MODEL_NAME = (
-    "grok-2-latest"  # "openai/gpt-4o-mini"  # 根据需要替换为实际模型，例如 "gpt-4o"
+    "grok-3-mini-beta"  # "openai/gpt-4o-mini"  # 根据需要替换为实际模型，例如 "gpt-4o"
 )
 SUMMARIZING_MODEL_NAME = "gpt-4o-mini"
 THINKING_MODEL_NAME = "gpt-4o-mini"
