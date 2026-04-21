@@ -11,7 +11,7 @@ packages = [
 [tool.poetry.dependencies]
 python = ">=3.11,<3.13"
 autogen-agentchat = {extras = ["gemini"], version = "^0.2.40"}
-python-dotenv = "1.0.1"
+python-dotenv = "1.2.2"
 web3 = "6.20.3"
 web3research = {git = "https://github.com/njublockchain/web3research-py"}
 groq = {git = "https://github.com/groq/groq-python.git", rev = "generated"}
