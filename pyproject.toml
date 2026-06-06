@@ -38,7 +38,7 @@ neo4j-graphrag = {extras = ["openai"], version = "^1.5.0"}
 start = "LLM4Intent.__main__:start"
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^8.3.4"
+pytest = ">=8.3.4,<10.0.0"
 
 [build-system]
 requires = ["poetry-core"]
